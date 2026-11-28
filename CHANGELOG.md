@@ -6,7 +6,9 @@ Writing an entry: one short line per change, saying what the player sees or gets
 
 An addon change also goes, in the same words, under Unreleased in that addon's own `addon/<addon>/CHANGELOG.md`: its changelog on CurseForge and Wago.
 
-## Unreleased
+## 0.22.0 (2026-11-28)
+
+Characters made in the app start at their capital's inn, guides sell to merchants seen in game and leave out cloth donations, the profile kept through loading screens, and two weeks of WoW Forever quest data.
 
 ### App
 
