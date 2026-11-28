@@ -28,6 +28,7 @@ An addon change also goes, in the same words, under Unreleased in that addon's o
 
 - WoW Forever: the latest quest data, with named monsters and quest givers at the places they really stand instead of dozens of sightings, and more quests seen in game by players.
 - WoW Forever: more quest and creature names right in Spanish and French, and drop rates measured in game by players.
+- WoW Forever: the quest data of the game's latest patch, with fewer duplicate monster sightings, and Lady Anacondra still found in Wailing Caverns for Leaders of the Fang.
 - WoW Forever: Krol'dok Moulding for the Horde, begun by the mould Tunk drops in Krol'dok Stronghold.
 - WoW Forever: more Mount Hyjal quests in the guides (A Thorn in the Paw, Praise and Ends Meet), The Darkreaver Menace for Alliance shamans only, and the newest quests of the client.
 - WoW Forever: Just Compensation, Anthion's Parting Words and the epic riding quests now have their giver, the Magram clan quests of Desolace for the Horde only, and more Alterac Valley and Warsong Gulch names in French and Spanish.
