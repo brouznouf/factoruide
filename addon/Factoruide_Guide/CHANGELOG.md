@@ -6,6 +6,8 @@ under Unreleased; `scripts/release.sh` gives them the release's version.
 
 ## Unreleased
 
+## 0.22.0 (2026-11-28)
+
 - The target macro names the monsters and NPCs in the game's language, whatever the guide's language.
 
 ## 0.21.0 (2026-11-16)
