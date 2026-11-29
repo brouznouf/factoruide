@@ -23,27 +23,3 @@ at = [
     { zone = 16591, x = 61.6, y = 83.5 },
     { zone = 16591, x = 61.7, y = 83.4 },
 ]
-
-# https://www.wowhead.com/forever/object=629425/cannon-ammunition
-[[object]]
-id = 629425
-at = [
-    { zone = 16591, x = 88.4, y = 25.8 },
-    { zone = 16591, x = 88.6, y = 25.7 },
-]
-
-# https://www.wowhead.com/forever/object=629426/cannon-ammunition
-[[object]]
-id = 629426
-at = [
-    { zone = 16591, x = 90.5, y = 29.3 },
-    { zone = 16591, x = 90.6, y = 29.6 },
-]
-
-# https://www.wowhead.com/forever/object=629427/cannon-ammunition
-[[object]]
-id = 629427
-at = [
-    { zone = 16591, x = 90.6, y = 39.3 },
-    { zone = 16591, x = 90.9, y = 39.5 },
-]

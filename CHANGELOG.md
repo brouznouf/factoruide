@@ -11,63 +11,106 @@ An addon change also goes, in the same words, under Unreleased in that addon's o
 ### App
 
 - Saved guides for app-created characters keep the selected starting inn when their settings reopen.
+
+- Saved objective guides show their must-have quests and completion bounds, and let you remove them.
+
+### Guides
+
+- WoW Forever: Mage guides capture the Alchemist Shop rifts in Undercity after collecting both tools, and complete Mana Surges without waiting for ordinary respawns.
+
+- WoW Forever: Horde guides finish Scooty's calibration in Booty Bay and can use the Gnomeregan teleporter after receiving the Goblin Transponder.
+
+- WoW Forever: What We Lost guides collect the mementos before sending you to bury them.
+
+- Guides from saved profiles no longer revisit quest givers to pick up quests already in the log, even before any objective progress.
+
+- Profession visits stop at the ranks needed for your goal and skip ranks already learned in a saved profile.
+
+- Guides for The Glowing Shard keep quests already in the log, talk in Ratchet without extra leveling, and return to Wailing Caverns only for missing pickups.
+
+- Group dungeon guides include each member's unfinished objectives even when the leading character has already completed them.
+
+- Zone and dungeon guides follow available prerequisite branches, even at maximum level; saved guides keep valid alternative quest chains.
+
+- Objective guides favor quests already in your log without blocking explicit choices or saved routes.
+
+- Imported leveling guides keep class quests whose completed prerequisites fall outside the guide's level range.
+
+- Objective previews explain unavailable prerequisite branches in English, including the quest IDs.
+
+- Timed quests postpone optional farming on walks until the delivery is finished; explicitly farmed walks still use the quest's timer.
+
+- WoW Forever: Call of Fire guides complete Olariaan's ritual and light the Brazier of Eternal Flame.
+
+- Required quests are reinserted after their skill requirement is reached, trying the route's end when an earlier placement fails.
+
+- Objective guides honor explicit quest completion windows and include the prerequisites and dungeons of individually selected quests. Choosing Shipping Label adds the crate purchase and filling steps when needed.
+
+### Addon
+
+- WoW Forever characters sharing a first name now keep separate guides, progress and profiles by surname.
+
+- Ambiguous guide progress saved under a shared first name stays in the old record instead of being copied to another character.
+
+- The original Horde Call of Air, Fire and Water deliveries now recognize equivalent trainer pickups and keep their turn-in.
+
+- Candle of Beckoning and The Rescue's keys are recognized in your bags and stay done after use; right-click a pickup to retry.
+
+- Marking an objective done skips only that step and keeps your place; undo returns only to the work you marked.
+
+- Completed journeys stay done after you leave, without marking travel merely by browsing ahead.
+
+- Solo guides skip travel through finished work when the next unfinished task is already nearby.
+
+- Profession rank steps stay pending until the new skill cap is learned or you skip them.
+
+- New solo guides skip profession-only round-trip flights before departure when every planned rank is already learned.
+
+- Regenerate older guides that send you to the wrong profession trainer, or skip those invalid steps manually.
+
+- Unreadable profession upgrade caps show an update or manual-check prompt instead of completing the rank at a trainer window.
+
+- Profession caps use the client's skill IDs and localized profession names, including skills hidden under collapsed legacy headers.
+
+- Saved profiles record learned profession caps so guides avoid ranks you already know.
+
+- Profession caps are recognized in the game's language even when the addon uses a different display language.
+
+### WoW data
+
+- WoW Forever: more Riverglades quests can be planned, with corrected item starters, faction introductions, interactions and gathering locations.
+
+## 0.22.0 (2026-11-28)
+
+Characters made in the app start at their capital's inn, guides sell to merchants seen in game and leave out cloth donations, the profile kept through loading screens, and two weeks of WoW Forever quest data.
+
+### App
+
 - A character made in the app above level 10 starts at its capital's inn, its hearthstone bound there, instead of its starting zone; Start from chooses another inn.
 - A character the addon could not fully read in game says which parts (done quests, professions...) and how to read them again.
-- Saved objective guides show their must-have quests and completion bounds, and let you remove them.
 
 ### Guides
 
 - WoW Forever: loot is sold to merchants players have seen in the game rather than to NPCs the data only guesses sell, such as a Kor'kron Elite guard in Orgrimmar.
 - WoW Forever: The Darkmoon Faire quest, offered by the Faire's barker, is no longer in the guides, like the Faire's other quests: the Faire is only there one week a month.
 - Cloth donations to the cities (A Donation of Wool and the others) are no longer in the guides: the cloth is better used by professions. A new advanced setting, Cloth donations to the cities, brings them back.
-- WoW Forever: Mage guides capture the Alchemist Shop rifts in Undercity after collecting both tools, and complete Mana Surges without waiting for ordinary respawns.
-
-- WoW Forever: Horde Skyborne hunters retain their Tame Beast and Beast Training quest chain.
-
-- WoW Forever: Horde guides finish Scooty's calibration in Booty Bay and can use the Gnomeregan teleporter after receiving the Goblin Transponder.
-- WoW Forever: What We Lost guides collect the mementos before sending you to bury them.
-- Guides from saved profiles no longer revisit quest givers to pick up quests already in the log, even before any objective progress.
-- Profession visits stop at the ranks needed for your goal and skip ranks already learned in a saved profile.
-- Guides for The Glowing Shard keep quests already in the log, talk in Ratchet without extra leveling, and return to Wailing Caverns only for missing pickups.
-- Group dungeon guides include each member's unfinished objectives even when the leading character has already completed them.
-- Zone and dungeon guides follow available prerequisite branches, even at maximum level; saved guides keep valid alternative quest chains.
-- Objective guides favor quests already in your log without blocking explicit choices or saved routes.
-- Imported leveling guides keep class quests whose completed prerequisites fall outside the guide's level range.
-- Objective previews explain unavailable prerequisite branches in English, including the quest IDs.
-- Timed quests postpone optional farming on walks until the delivery is finished; explicitly farmed walks still use the quest's timer.
-- WoW Forever: Call of Fire guides complete Olariaan's ritual and light the Brazier of Eternal Flame.
-- Required quests are reinserted after their skill requirement is reached, trying the route's end when an earlier placement fails.
-- Objective guides honor explicit quest completion windows and include the prerequisites and dungeons of individually selected quests. Choosing Shipping Label adds the crate purchase and filling steps when needed.
 
 ### Addon
 
 - The target macro names the monsters and NPCs in the game's language, whatever the guide's language.
 - Your profile no longer loses its done quests, professions or quest log after a loading screen.
-- WoW Forever characters sharing a first name now keep separate guides, progress and profiles by surname.
-- The original Horde Call of Air, Fire and Water deliveries now recognize equivalent trainer pickups and keep their turn-in.
-- Candle of Beckoning and The Rescue's keys are recognized in your bags and stay done after use; right-click a pickup to retry.
-- Marking an objective done skips only that step and keeps your place; undo returns only to the work you marked.
-- Completed journeys stay done after you leave, without marking travel merely by browsing ahead.
-- Solo guides skip travel through finished work when the next unfinished task is already nearby.
-- Profession rank steps stay pending until the new skill cap is learned or you skip them.
-- New solo guides skip profession-only round-trip flights before departure when every planned rank is already learned.
-- Regenerate older guides that send you to the wrong profession trainer, or skip those invalid steps manually.
-- Unreadable profession upgrade caps show an update or manual-check prompt instead of completing the rank at a trainer window.
-- Profession caps use the client's skill IDs and localized profession names, including skills hidden under collapsed legacy headers.
-- Saved profiles record learned profession caps so guides avoid ranks you already know.
-- Profession caps are recognized in the game's language even when the addon uses a different display language.
 
 ### WoW data
 
-- WoW Forever: the latest quest data and client, more Just Compensation, Anthion's Parting Words and epic riding quests available, and thousands more names translated, in French, Spanish, German and Korean above all.
-- WoW Forever: more Riverglades quests can be planned, with corrected item starters, faction introductions, interactions and gathering locations.
 - WoW Forever: the latest quest data, with named monsters and quest givers at the places they really stand instead of dozens of sightings, and more quests seen in game by players.
 - WoW Forever: more quest and creature names right in Spanish and French, and drop rates measured in game by players.
+- WoW Forever: the quest data of the game's latest patch, with fewer duplicate monster sightings, and Lady Anacondra still found in Wailing Caverns for Leaders of the Fang.
 - WoW Forever: Krol'dok Moulding for the Horde, begun by the mould Tunk drops in Krol'dok Stronghold.
 - WoW Forever: more Mount Hyjal quests in the guides (A Thorn in the Paw, Praise and Ends Meet), The Darkreaver Menace for Alliance shamans only, and the newest quests of the client.
 - WoW Forever: Just Compensation, Anthion's Parting Words and the epic riding quests now have their giver, the Magram clan quests of Desolace for the Horde only, and more Alterac Valley and Warsong Gulch names in French and Spanish.
 - WoW Forever: In Demand - Plague Records, In Demand - Titan Relics and Ott's Finest Work now have their giver, more quest and object names in French, German and Spanish, and fresher drop rates measured in game by players.
 - WoW Forever: nine quest chains no longer broken, Your First Horse, Swift as the Wind, Scalebeard and Bait the Beast in the guides, creatures at fresher places, and more names in Spanish, French, Russian and Korean.
+- WoW Forever: the latest quest data and client, more Just Compensation, Anthion's Parting Words and epic riding quests available, and thousands more names translated, in French, Spanish, German and Korean above all.
 
 ## 0.21.0 (2026-11-16)
 
@@ -220,7 +263,7 @@ A guide for one dungeon from your character, dungeons as zones with their steps 
 - A must-have quest asked at a minimum level ("complete it at level 18") has its dungeon run from that level, instead of before it and the hand-in after (GitHub #108).
 - WoW Forever: Lost in the Thicket Things (Excavation Site: Wetlands) is ended to Ardin Grassman inside the dungeon, who gives Heartwoven to take back to Caitlin Grassman in Menethil Harbor: the guide runs the dungeon once for both (GitHub #107).
 - A quest the guide takes and never hands in is grinding in all but name: the time of its kills counts as grinding, in the planner's score and against the grind limit. Guides no longer end on a many-hour step for a quest they never hand in, nor keep quests only for their kills (GitHub #117, #124).
-- Automatic class requirements favor the levels where quests are yellow (orange with the risky profile) or green, without refusing a guide for missing that target. Manually selected must-have quests use the optional completion range you supply; leaving it empty imposes no deadline.
+- A must-have quest (one you ask for, or a class quest the guide requires) is done while the game shows it yellow (orange with the risky profile) or green, not before and not once it is gray; a guide that cannot do it in time is refused instead of doing it levels late: the warlock's Felhunter comes by level 37 and the Felsteed by 50 instead of 44-51 (GitHub #113). Guides already made are not refused for it.
 - A quest started by an item found in a dungeon's object is planned with the run and taken in it: WoW Forever's The Treaty of Understanding, from the Hall of Thanes.
 - Dungeons run above their monsters' level: the level-60 dungeons are run at 60 instead of leaving the guide impossible to make (GitHub #99).
 - "Profession trainer stops" option (under the professions of a player of the new guide, off by default): with professions, the route goes to the trainer to learn each profession and, before the skill reaches the cap of its rank, each next rank. A trainer near the route is a detour, a far one a trip, both counted in the route's time; a rank no trainer teaches has no stop (GitHub #106).
@@ -269,7 +312,6 @@ Forced dungeons run inside their levels, optional XP buffs and turn-in levels fo
 
 ### Guides
 
-- Forever: Cat Form trials use the entrance statue's stealth blessing; keep verified quest, training and wind-bridge corrections outside the bundled database.
 - Rested XP reduces pre-grinding and group catch-up work in every edition and is consumed from the character's finite pool. Group kill work is rounded only at the final player reward in every edition. Group guides export each player's quest XP, including its own Sleeping Bag bonus.
 - Death skips (option, off by default, in the play style): up to level 10 and a half, the guide has the character die to respawn at the nearest spirit healer when that is faster (no resurrection sickness before level 11). The guide editor has them as steps ("Die here").
 - Group guides: each player levels its own professions, from its own skill: their profession quests are planned for them, the group goes to the vendor when the fullest bags are, and each player's addon follows its own profession curve.

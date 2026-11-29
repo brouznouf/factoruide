@@ -626,8 +626,8 @@ if profileOnly then
     assert(not json:find('"collector"', 1, true) and not json:find('"events"', 1, true), "no collector rows")
     assert(next(FactoruideDB.errors or {}) == nil, "no error: " .. tostring(next(FactoruideDB.errors or {})))
     print("profile only ok: " .. #char.events .. " events")
-    -- Profile can update before Guide: it preserves history before an older Guide can create
-    -- a blank state. Any progress written during that interval survives the Guide update.
+    -- Profile can update before Guide: shared legacy history is not assigned to the new
+    -- full-name record. Progress written under the full identity survives the Guide update.
     UnitName = function() return "Shared", "Storm" end
     UnitNameUnmodified = UnitName
     RegionalUniqueNamesEnabled = function() return true end
@@ -640,23 +640,25 @@ if profileOnly then
     }
     fire("PLAYER_LOGIN")
     local preserved = FactoruideDB.characters["Shared Storm-US"]
-    assert(preserved.seq == 0 and preserved.guide.identityMigrated, "Profile prepares guide migration independently")
-    assert(preserved.guide.skippedQuests[910001], "Profile preserves old guide history before Guide updates")
-    preserved.guide.skippedQuests[910002] = true -- progress written by the still-installed Guide
+    assert(preserved.seq == 0 and preserved.guide == nil, "Profile does not assign ambiguous guide history")
+    assert(FactoruideDB.profiles["Shared Storm-US"].name == "Shared Storm-US", "Profile saves under the full identity")
+    -- Progress written under the full identity by the still-installed Guide.
+    preserved.guide = { route = "gnome-mage", step = 1, skippedQuests = { [910002] = true } }
     load("Factoruide_Guide")
     fire("ADDON_LOADED", "Factoruide_Guide")
     fire("PLAYER_LOGIN")
     assert(
         not preserved.guide.identityMigrated and preserved.guide.route == "gnome-mage",
-        "updated Guide completes migration"
+        "updated Guide keeps the full-name guide"
     )
     assert(
-        preserved.guide.skippedQuests[910001] and preserved.guide.skippedQuests[910002],
-        "progress on either side of the update retained"
+        not preserved.guide.skippedQuests[910001] and preserved.guide.skippedQuests[910002],
+        "only progress recorded under the full identity retained"
     )
     assert(
-        not FactoruideDB.characters["Shared-Realm"].guide.skippedQuests[910002],
-        "legacy history remains independent"
+        FactoruideDB.characters["Shared-Realm"].guide.skippedQuests[910001]
+            and not FactoruideDB.characters["Shared-Realm"].guide.skippedQuests[910002],
+        "legacy history remains untouched"
     )
     print("separate Profile and Guide updates ok")
     os.exit(0)
@@ -6137,6 +6139,9 @@ local function RegionalIdentityStateTest()
     UnitFactionGroup = function() return "Horde" end
     C_QuestLog.IsOnQuest = function() return false end
     C_QuestLog.IsQuestFlaggedCompleted = function() return false end
+    local completedReader = C_QuestLog.GetAllCompletedQuestIDs
+    local ownCompleted = { 910010 }
+    C_QuestLog.GetAllCompletedQuestIDs = function() return ownCompleted end
     local function route(id)
         return {
             race = 2,
@@ -6180,15 +6185,19 @@ local function RegionalIdentityStateTest()
     }
     FactoruideDB.characters["Shared-Connection1"] = old
     FactoruideDB.profiles["Shared-Connection1"] = { class = "ROGUE", flights = { [42] = true } }
-    local original = assert(FG.Import.Serialize(old))
+    local original = FG.JSON(old)
+    local oldProfile = FG.JSON(FactoruideDB.profiles["Shared-Connection1"])
     fire("PLAYER_LOGIN")
     local storm = FactoruideDB.characters["Shared Storm-US"]
+    assert(storm.guide.route == "storm", "matching guide selected without inherited progress")
     assert(
-        storm.guide.route == "storm" and storm.guide.marks[1] and storm.guide.skippedQuests[910002],
-        "fitting guide and its progress restored"
+        _G.next(storm.guide.marks) == nil and _G.next(storm.guide.skippedQuests) == nil,
+        "ambiguous legacy progress not copied"
     )
-    assert(storm.guide.saved.shade.marks[1] and storm.guide.saved.retired.step == 12, "other guide history retained")
-    assert(storm.guide.player == nil and storm.guide.saved.shade.player == nil, "old group roles reevaluated")
+    assert(
+        _G.next(storm.guide.saved or {}) == nil and storm.guide.player == nil,
+        "legacy histories and roles not copied"
+    )
     assert(
         storm.seq == 0 and #storm.events == 0 and storm.bank == nil and storm.professionsTaken == nil,
         "ambiguous character caches not copied"
@@ -6198,35 +6207,57 @@ local function RegionalIdentityStateTest()
         profile.class == "SHAMAN" and _G.next(profile.flights) == nil,
         "profile collected afresh, no other character flights"
     )
+    FG.Profile:Save()
+    assert(
+        profile.name == "Shared Storm-US" and profile.completed[1] == 910010,
+        "profile saved under its full identity"
+    )
     assert(FG.Export:Json():find('"character":"Shared Storm-US"', 1, true), "full identity exported")
-    storm.guide.marks[1] = nil
+    local stormProfile = FG.JSON(profile)
+    storm.guide.marks[2] = true
     storm.guide.skippedQuests[910003] = true
-    assert(FG.Import.Serialize(old) == original, "first character leaves legacy record untouched")
-    -- Round-trip the saved data, then log in as the other surname.
+    assert(FG.JSON(old) == original, "first character leaves legacy record untouched")
+    -- Round-trip the saved data, then log in as the other surname. Matching the old record's
+    -- class does not establish who owns its guide history.
     FactoruideDB = assert(loadstring(assert(FG.Import.Serialize(FactoruideDB))))()
-    original = assert(FG.Import.Serialize(FactoruideDB.characters["Shared-Connection1"]))
-    surname, class = "Shade", 4
+    surname, class, ownCompleted = "Shade", 4, { 910020 }
     fire("PLAYER_LOGIN")
     local shade = FactoruideDB.characters["Shared Shade-US"]
-    assert(shade.guide.route == "shade" and shade.guide.marks[1], "rogue keeps its own guide and progress")
+    assert(shade.guide.route == "shade" and _G.next(shade.guide.marks) == nil, "rogue starts with its own progress")
     assert(
-        shade.guide.saved.storm.marks[1] and not shade.guide.skippedQuests[910003],
-        "guide copies share no mutable progress"
+        _G.next(shade.guide.saved or {}) == nil and _G.next(shade.guide.skippedQuests) == nil,
+        "matching race and class do not assign ambiguous history"
     )
-    assert(FactoruideDB.profiles["Shared Shade-US"].class == "ROGUE", "second character gets its own profile")
-    assert(FG.Import.Serialize(FactoruideDB.characters["Shared-Connection1"]) == original, "legacy record untouched")
-    -- The same character reconnecting on another internal realm keeps its choice and writes.
-    surname, class, shard = "Storm", 7, "Connection2"
+    FG.Profile:Save()
+    profile = FactoruideDB.profiles["Shared Shade-US"]
+    assert(
+        profile.name == "Shared Shade-US" and profile.class == "ROGUE" and profile.completed[1] == 910020,
+        "second character saves its own profile"
+    )
+    assert(FG.Export:Json():find('"character":"Shared Shade-US"', 1, true), "second profile exported by full identity")
+    assert(FG.JSON(FactoruideDB.profiles["Shared Storm-US"]) == stormProfile, "other saved profile untouched")
+    assert(FG.JSON(FactoruideDB.characters["Shared-Connection1"]) == original, "legacy guide record retained")
+    assert(FG.JSON(FactoruideDB.profiles["Shared-Connection1"]) == oldProfile, "legacy profile retained")
+    shade.guide.marks[3] = true
+    shade.guide.skippedQuests[910004] = true
+    FactoruideDB = assert(loadstring(assert(FG.Import.Serialize(FactoruideDB))))()
+    -- The same character reconnecting on another internal realm keeps its own saved writes.
+    surname, class, shard, ownCompleted = "Storm", 7, "Connection2", { 910010 }
     fire("PLAYER_LOGIN")
     storm = FactoruideDB.characters["Shared Storm-US"]
     assert(
-        storm.guide.route == "storm" and storm.guide.skippedQuests[910003] and not storm.guide.marks[1],
+        storm.guide.route == "storm" and storm.guide.skippedQuests[910003] and storm.guide.marks[2],
         "choice and progress survive character switches"
     )
+    profile = FactoruideDB.profiles["Shared Storm-US"]
+    assert(profile.class == "SHAMAN" and profile.completed[1] == 910010, "full identity reloads its own profile")
+    shade = FactoruideDB.characters["Shared Shade-US"]
+    assert(shade.guide.marks[3] and shade.guide.skippedQuests[910004], "other character's progress survives reload")
     assert(
-        FactoruideDB.profiles["Shared Storm-US"].class == "SHAMAN",
-        "other profile does not overwrite this character"
+        FactoruideDB.profiles["Shared Shade-US"].completed[1] == 910020,
+        "other character's saved quests survive reload"
     )
+    C_QuestLog.GetAllCompletedQuestIDs = completedReader
     -- Old group guides without full identities still select the matching race/class slot.
     local candidates = FG.Group:Candidates({
         players = {
@@ -6246,7 +6277,7 @@ local function RegionalIdentityStateTest()
     for msg, count in pairs(FactoruideDB.errors or {}) do
         assert(errors[msg] == count, "identity login produced no addon errors: " .. msg)
     end
-    print("regional character identity and guide migration ok")
+    print("regional character identity and independent saves ok")
 end
 RegionalIdentityStateTest()
 
