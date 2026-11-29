@@ -86,24 +86,6 @@ interactions = [
 id = 2843
 interactions = [{ npc = 7853, text = "Wait for Scooty to calibrate the Goblin Transponder, then turn in the quest and keep the transponder for the teleporter", conversation = true }]
 
-# Client quest-cache records allow both Skyborne factions for the hunter pet unlock chain.
-# https://github.com/JIVESCORP/eg-link-output-wowf/blob/c389a874888debc41eec9b0219af65ccceebac6d/data/wowf/1.60.1.70959/quests.enUS.json
-[[quest]]
-id = 94978
-races_mask = 12884901888
-
-[[quest]]
-id = 94979
-races_mask = 12884901888
-
-[[quest]]
-id = 94013
-races_mask = 12884901888
-
-[[quest]]
-id = 94050
-races_mask = 12884901888
-
 # Riverglades: the client cache records one interaction with Marshal Ryan, not an escort.
 # https://github.com/JIVESCORP/eg-link-output-wowf/blob/c389a874888debc41eec9b0219af65ccceebac6d/data/wowf/1.60.1.70959/quests.enUS.json
 # https://www.wowhead.com/forever/quest=94887/saving-marshal-ryan
@@ -125,7 +107,6 @@ objectives = [{ type = "trigger", text = "Use the Empty Phial at the freshwater 
 # https://www.wowhead.com/forever/item=263930/farholde-scouting-report
 [[quest]]
 id = 93971
-available = true
 min_level = 38 # The starting report requires 38, despite the quest row's minimum of 36.
 start_item = 263930
 
@@ -139,16 +120,6 @@ start_item = 271612
 id = 95936 # Horde
 available = true
 start_item = 271613
-
-# Smuggler's Paradise follows either faction's introduction, not both.
-# The source lists the Horde and Alliance branches together; each character can do only its own.
-# https://www.wowhead.com/forever/quest=95288/smugglers-paradise
-# https://github.com/ATTWoWAddon/AllTheThings/blob/7802557491fffdaaf893a389dc31b2f82b0b7fb1/.contrib/.db/forever/zones/eastern%20kingdoms/riverglades.lua#L1532
-[[quest]]
-id = 95288
-pre_all = []
-pre_any = [93976, 94928]
-
 
 # Quest-local events: the shared coffer item also belongs to the Alliance's
 # Investigate the Blue Recluse (#1920); do not relocate its world sources.

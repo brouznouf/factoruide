@@ -1573,10 +1573,6 @@ friendly_to = "AH"
 # around them look guarded (Hillsbrad's camps, Mulgore, Zephras Isle) or stood as monsters in
 # the capitals. Their side is the reaction on Forever's NPC pages.
 [[npc]]
-id = 269699 # Thaddeus Brillyard
-friendly_to = "A"
-
-[[npc]]
 id = 251461 # Altairus
 friendly_to = "AH"
 
@@ -2041,12 +2037,6 @@ pre_all = [324]
 # The Broodmother: Muln Earthfury offers it only once Defending the Dead is handed in to him.
 id = 96261
 pre_all = [96259]
-
-[[quest]]
-# Daily Delivery only leads to James Halloran, who gives Young Crocolisk Skins: Einar Stonegrip
-# no longer offers it once Young Crocolisk Skins is taken.
-id = 469
-breadcrumb_for = 484
 
 [[quest]]
 # Highland Hides: James Halloran offers Young Crocolisk Skins first, Highland Hides only once it
@@ -3551,3 +3541,34 @@ npcs = [
     269111, 269151, 272307, 272561, 277474, 278644,
 ]
 objects = [176224]
+
+# Wailing Caverns: Lady Anacondra now shares her four places with Druids of the Fang (one or the
+# other appears there); without them she had no place and Leaders of the Fang left the guides.
+# Forever's NPC page puts her in Wailing Caverns.
+[[spawn]]
+type = "npc"
+id = 3671 # Lady Anacondra
+zone = 718
+x = 29.41
+y = 24.21
+
+[[spawn]]
+type = "npc"
+id = 3671
+zone = 718
+x = 31.89
+y = 36.21
+
+[[spawn]]
+type = "npc"
+id = 3671
+zone = 718
+x = 40.28
+y = 18.83
+
+[[spawn]]
+type = "npc"
+id = 3671
+zone = 718
+x = 46.17
+y = 38.6

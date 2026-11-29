@@ -1,8 +1,8 @@
 # Data corrections
 
 The fork uses upstream's bundled databases without editing their archives. The current Forever
-import records identify QuestieDB `4377c981ac`, Questie `22da5a07b5`, AllTheThings `d5d6c017f1`,
-EG Link `d78a890208`, and client cache builds `70790` and `71037` in the [upstream snapshot](https://github.com/brouznouf/factoruide/blob/5fee9bc2c4dc028163027c0220dcc5becb579d2a/data/forever.sqlite.zst).
+import records identify QuestieDB `01902c6c35`, Questie `921d4c3be0`, AllTheThings `c5eb80032e`,
+EG Link `62b0bbc678`, and client cache builds `70790` and `71139` in the [upstream snapshot](https://github.com/brouznouf/factoruide/blob/be71104feed0303efbe7de9efcf6354977b595e4/data/forever.sqlite.zst).
 The archive's `import_run` table and [NOTICE](../NOTICE.md) record the complete source provenance.
 
 Source-data corrections live in `overrides/database/`; upstream's database builder reapplies them
@@ -17,7 +17,6 @@ necessary for behavior or facts the bundled data does not yet supply:
 | Secondary profession trainer titles | Recognized Cook, Superior Cook, Cooking Trainer, First Aid Trainer, Physician and Fishing Trainer titles teach through cap 150; a trailing ` & Supplies` does not change that. A trainer flag alone does not establish rank training: recipe vendors such as TBC Naka (#18993, Cooking Supplies) are excluded. |
 | The Glowing Shard (all editions) | The bundled quest text sends the player to Ratchet, but its objective row classifies Sputtervalve (#3442) as a creature credit under Wailing Caverns. The common `overrides/quests.toml` entry treats that credit as an outdoor conversation, using ordinary talk timing and translation without requiring the quest's level; nearby enemies still guard the NPC. Item #10441 still comes from Mutanus (#3654); the dungeon is needed until each eligible party member has accepted the quest. Save a fresh addon profile and regenerate existing guides. |
 | Call of Fire | The Skyborne Horde [ritual and torch delivery](https://www.wowhead.com/forever/quest=97257/call-of-fire) uses two NPC credits as interactions. The guide follows the quest's instructions and retains its six-minute limit. |
-| Skyborne hunter pet quests | The bundled quest rows narrow #94978, #94979, #94013 and #94050 to Alliance, but the [pinned client cache](https://github.com/JIVESCORP/eg-link-output-wowf/blob/c389a874888debc41eec9b0219af65ccceebac6d/data/wowf/1.60.1.70959/quests.enUS.json) permits both Skyborne factions. Runtime race corrections retain that pet unlock chain without changing its hunter restriction. In-game acceptance is unverified; revisit this correction when the sources agree. |
 | Cat relic trials | The [Skyborne](https://www.wowhead.com/forever/quest=98404/the-great-windborne-cat-spirit), [Tauren](https://www.wowhead.com/forever/quest=98342/the-great-cat-spirit) and [Night elf](https://www.wowhead.com/forever/quest=98396/the-great-cat-spirit) trials use the entrance statue's temporary stealth to collect relics. Guards keep their actual levels. The guide asks the player to renew the blessing; expiry and detection failures are not simulated. |
 | Druid training | [Blizzard's October 1](https://us.forums.blizzard.com/en/wow/t/2360696/4) and [October 15](https://us.forums.blizzard.com/en/wow/t/2360696/6) updates and [client spell levels](https://wago.tools/db2/SpellLevels?build=1.60.1.70532&useHotfixes=1): Shred rank 1 at level 20, Tiger's Fury omitted from training estimates. |
 | Wind bridge | [Path 12018](https://wago.tools/db2/TaxiPathNode?build=1.60.1.70532&useHotfixes=1) is one way and available while the faction's Confront Lorthuna is held. The bundled client path now contains the same geometry, but its node is not a faction flight node, so ordinary flight routing does not expose it. |
@@ -33,8 +32,6 @@ Riverglades corrections live in `overrides/forever/quests.toml` and
   ([Horde item](https://www.wowhead.com/forever/item=271613/head-of-scaldaron)) start
   #95935 and #95936. Existing creature drops, faction restrictions and combat estimates apply;
   the pickup supplies the head needed for turn-in. Their drop chances remain unverified.
-- [Smuggler's Paradise](https://www.wowhead.com/forever/quest=95288/smugglers-paradise)
-  follows either faction's introduction, #93976 or #94928, rather than requiring both.
 - [Saving Marshal Ryan](https://www.wowhead.com/forever/quest=94887/saving-marshal-ryan)
   is a conversation with NPC #257250, as recorded by
   [EG Link build 70959](https://github.com/JIVESCORP/eg-link-output-wowf/blob/c389a874888debc41eec9b0219af65ccceebac6d/data/wowf/1.60.1.70959/quests.enUS.json).
@@ -42,17 +39,22 @@ Riverglades corrections live in `overrides/forever/quests.toml` and
   uses the supplied Empty Phial near Riverglades 62.0, 56.2, an approximate player-reported point; its
   [fill spell](https://www.wowhead.com/forever/spell=1310594/filling-phial) takes three seconds.
   Both retain the first objective slot so imported progress can skip completed work.
-- Upstream now supplies berry and riverweed positions, so their fallback entries are removed.
-  The remaining 17 soil, memorial candle and three cannon ammunition object locations come
-  from the linked Wowhead maps in `locations.toml`, retrieved November 20, 2026 UTC.
+- Upstream now supplies berry, riverweed and cannon ammunition positions, so their fallback
+  entries are removed. The remaining 11 soil and memorial candle locations come from the
+  linked Wowhead maps in `locations.toml`, retrieved November 20, 2026 UTC.
   These fill missing usable positions; existing database locations take precedence.
-  The cannon ammunition is beside the cannons on the ships' second floor; the map points
-  do not establish floor heights. Gathering quantities and drop chances are unchanged.
+  The map points do not establish floor heights. Gathering quantities and drop chances are unchanged.
+
+The v0.22.0 archive also supplies the Skyborne hunter pet quests' two-faction race masks,
+Smuggler's Paradise's alternative faction introductions, and Farholde Scouting Report's
+availability. Their redundant runtime corrections are removed; Farholde's item starter and
+level-38 requirement remain necessary. Existing guide regressions cover these behaviors.
 
 This does not complete Riverglades coverage. Arena, escort and other scripted events still
-need verified completion data. Fetch'n'Fletch lacks a verified woodpile object ID and conversion
-yield. The recovered Bloodsail Trunk position is not enabled because its reported ambush is
-not modeled. Updating the planner does not rewrite saved guides; regenerate them to use these
+need verified completion data. Upstream now links Fetch 'n' Fletch to Wood Bundles (#271629)
+from Bundle of Wood objects (#645516); its conversion yield and fletching interaction remain
+unverified. The recovered Bloodsail Trunk position is not enabled because its reported ambush
+is not modeled. Updating the planner does not rewrite saved guides; regenerate them to use these
 corrections.
 
 Shipping Label estimates assume auction stock and affordability, using the ordinary purchase-time

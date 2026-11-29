@@ -6,7 +6,6 @@ under Unreleased; `scripts/release.sh` gives them the release's version.
 
 ## Unreleased
 
-- The target macro names the monsters and NPCs in the game's language, whatever the guide's language.
 - WoW Forever characters sharing a first name now keep separate guides, progress and profiles by surname.
 - The original Horde Call of Air, Fire and Water deliveries now recognize equivalent trainer pickups and keep their turn-in.
 - Candle of Beckoning and The Rescue's keys are recognized in your bags and stay done after use; right-click a pickup to retry.
@@ -17,6 +16,10 @@ under Unreleased; `scripts/release.sh` gives them the release's version.
 - New solo guides skip profession-only round-trip flights before departure when every planned rank is already learned.
 - Regenerate older guides that send you to the wrong profession trainer, or skip those invalid steps manually.
 - Unreadable profession upgrade caps show an update or manual-check prompt instead of completing the rank at a trainer window.
+
+## 0.22.0 (2026-11-28)
+
+- The target macro names the monsters and NPCs in the game's language, whatever the guide's language.
 
 ## 0.21.0 (2026-11-16)
 

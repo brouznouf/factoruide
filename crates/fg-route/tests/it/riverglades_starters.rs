@@ -104,7 +104,8 @@ fn verified_availability_keeps_factions_and_unrelated_removed_quests_out() {
         q.available = None;
     }
     let without_starters = job::objective_counts(&conn, &without_availability, &start).unwrap();
-    assert_eq!(with_starters.zones[&16591], without_starters.zones[&16591] + 2);
+    // Farholde is available in the archive; only the Horde Scaldaron starter needs revival.
+    assert_eq!(with_starters.zones[&16591], without_starters.zones[&16591] + 1);
     for (race, denied) in [("human", [93971, 95936]), ("orc", [95935, 96027])] {
         for quest in denied {
             assert!(

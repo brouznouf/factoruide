@@ -1634,7 +1634,7 @@ local function UseRoute(name)
 end
 
 --- The guide a character follows without having chosen one: the only guide made for its race
---- and class; else the one an older app assigned to it (FG.Assignments); else none.
+--- and class; else the one assigned to its exact character key (FG.Assignments); else none.
 local function AutoRoute()
     local routes = FG.Routes or {}
     local found
@@ -1648,11 +1648,9 @@ local function AutoRoute()
         end
     end
     if found then return found end
-    local key, legacy = FG:CharacterKey()
+    local key = FG:CharacterKey()
     local assigned = FG.Assignments and FG.Assignments[key]
     if assigned and routes[assigned] then return assigned end
-    assigned = legacy and FG.Assignments and FG.Assignments[legacy]
-    if assigned and routes[assigned] and FG.Import.Fits(routes[assigned]) then return assigned end
 end
 
 --- The guide the character chose (kept in its state), while it is there; else the automatic one.

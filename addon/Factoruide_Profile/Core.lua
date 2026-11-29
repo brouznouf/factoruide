@@ -332,28 +332,6 @@ function FG:PartyMember(sender, members)
     return found
 end
 
--- Allocate the full-name identity before either addon starts using it. Profile and Guide can
--- update separately, so preserve the old guide here even if an older Guide loads next.
-local function CopyGuide(v)
-    if type(v) ~= "table" then return v end
-    local copy = {}
-    for k, value in pairs(v) do
-        copy[k] = CopyGuide(value)
-    end
-    return copy
-end
-
-FG:On("PLAYER_LOGIN", function()
-    local key, legacy = FG:CharacterKey()
-    local old = legacy and FactoruideDB.characters[legacy]
-    if FactoruideDB.characters[key] or not (old and old.guide) then return end
-    -- The old record may combine several characters. Only guide history is copied; profiles,
-    -- bank contents, flights, profession tracking and collector rows must not cross identities.
-    local guide = CopyGuide(old.guide)
-    guide.identityMigrated = true
-    FactoruideDB.characters[key] = { seq = 0, events = {}, guide = guide }
-end)
-
 -- English translation keys and legacy names for clients without GetProfessions.
 local SKILL_NAMES = {
     [171] = { "Alchemy", "Alchimie" },
