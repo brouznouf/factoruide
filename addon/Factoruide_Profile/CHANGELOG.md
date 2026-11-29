@@ -7,13 +7,9 @@ under Unreleased; `scripts/release.sh` gives them the release's version.
 ## Unreleased
 
 - WoW Forever characters sharing a first name now keep separate guides, progress and profiles by surname.
-
-- Ambiguous guide progress saved under a shared first name stays in the old record instead of being copied to another character.
-
+- First-name-only guide history stays in its old record; new full-name records start with fresh progress.
 - Profession caps use the client's skill IDs and localized profession names, including skills hidden under collapsed legacy headers.
-
 - Saved profiles record learned profession caps so guides avoid ranks you already know.
-
 - Profession caps are recognized in the game's language even when the addon uses a different display language.
 
 ## 0.22.0 (2026-11-28)

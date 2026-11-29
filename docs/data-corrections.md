@@ -51,9 +51,10 @@ availability. Their redundant runtime corrections are removed; Farholde's item s
 level-38 requirement remain necessary. Existing guide regressions cover these behaviors.
 
 This does not complete Riverglades coverage. Arena, escort and other scripted events still
-need verified completion data. Fetch'n'Fletch lacks a verified woodpile object ID and conversion
-yield. The recovered Bloodsail Trunk position is not enabled because its reported ambush is
-not modeled. Updating the planner does not rewrite saved guides; regenerate them to use these
+need verified completion data. Upstream now links Fetch 'n' Fletch to Wood Bundles (#271629)
+from Bundle of Wood objects (#645516); its conversion yield and fletching interaction remain
+unverified. The recovered Bloodsail Trunk position is not enabled because its reported ambush
+is not modeled. Updating the planner does not rewrite saved guides; regenerate them to use these
 corrections.
 
 Shipping Label estimates assume auction stock and affordability, using the ordinary purchase-time

@@ -6257,6 +6257,22 @@ local function RegionalIdentityStateTest()
         FactoruideDB.profiles["Shared Shade-US"].completed[1] == 910020,
         "other character's saved quests survive reload"
     )
+    -- Same first name, race and class still cannot identify the owner of a legacy assignment.
+    FG.Routes.gale = route(7)
+    FG.Assignments["Shared-Connection2"] = "storm"
+    surname, ownCompleted = "Gale", { 910030 }
+    fire("PLAYER_LOGIN")
+    assert(FG.Guide:RouteName() == nil, "ambiguous first-name assignment does not choose another character's guide")
+    assert(storm.guide.route == "storm" and storm.guide.marks[2], "other full-name choice and progress stay untouched")
+    FG.Assignments["Shared Gale-US"] = "gale"
+    FG.Guide:FollowChoice()
+    assert(FG.Guide:RouteName() == "gale", "exact full-name assignment still selects its guide")
+    FG.Guide:Choose("storm")
+    fire("PLAYER_LOGIN")
+    assert(FG.Guide:RouteName() == "storm", "explicit full-name choice takes precedence over the assignment")
+    surname, ownCompleted = "Storm", { 910010 }
+    fire("PLAYER_LOGIN")
+    assert(FG.Guide:RouteName() == "storm" and storm.guide.marks[2], "existing character resumes its own progress")
     C_QuestLog.GetAllCompletedQuestIDs = completedReader
     -- Old group guides without full identities still select the matching race/class slot.
     local candidates = FG.Group:Candidates({
