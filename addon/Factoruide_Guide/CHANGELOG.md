@@ -6,6 +6,9 @@ under Unreleased; `scripts/release.sh` gives them the release's version.
 
 ## Unreleased
 
+- WoW Forever: party messages carry a character's whole name, so a character whose first name
+  another in the party also has no longer loses its own progress.
+
 ## 0.22.0 (2026-11-28)
 
 - The target macro names the monsters and NPCs in the game's language, whatever the guide's language.

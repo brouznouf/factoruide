@@ -6,6 +6,9 @@ under Unreleased; `scripts/release.sh` gives them the release's version.
 
 ## Unreleased
 
+- WoW Forever: a character whose name has two parts (Accidental Tusk) keeps a profile of its
+  own instead of sharing one with another character of the same first name.
+
 ## 0.22.0 (2026-11-28)
 
 - Your profile no longer loses its done quests, professions or quest log after a loading screen.

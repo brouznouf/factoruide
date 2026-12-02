@@ -62,7 +62,8 @@ end)
 FG:On("CHAT_MSG_ADDON", function(prefix, message, _, sender)
     if prefix ~= PREFIX then return end
     local name = Ambiguate(sender, "short")
-    if name == UnitName("player") then return end
+    -- The whole name: another character can share its first one, and its progress would be lost.
+    if name == FG.PlayerFullName() then return end
     if message == "R" then
         Party.progress[name] = {}
         return
