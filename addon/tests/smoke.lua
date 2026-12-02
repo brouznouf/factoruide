@@ -1248,6 +1248,29 @@ end
 assert(FG.Party:Suffix(7101, 1, 8):find("Pata 3", 1, true), "party progress shown: " .. FG.Party:Suffix(7101, 1, 8))
 print("party ok")
 
+-- A character with a second name (WoW Forever): our own message is ignored, and one from a
+-- namesake that shares our first name is kept.
+do
+    local unitName, unitFullName, ambiguate = UnitName, UnitFullName, Ambiguate
+    UnitName = function() return "Accidental" end
+    UnitFullName = function() return "Accidental Tusk", "" end
+    local function from(sender, message)
+        for _, f in ipairs(frames) do
+            if f.events.CHAT_MSG_ADDON and f.OnEvent then
+                f:OnEvent("CHAT_MSG_ADDON", "FGSYNC1", message, "PARTY", sender)
+            end
+        end
+    end
+    from("Accidental Tusk-Realm", "7101:1")
+    assert(FG.Party.progress["Accidental Tusk"] == nil, "our own message is ignored")
+    from("Accidental Blink-Realm", "7101:2")
+    local theirs = FG.Party.progress["Accidental Blink"]
+    assert(theirs and theirs[7101] and theirs[7101][1] == "2", "a namesake's message is kept")
+    FG.Party.progress["Accidental Blink"] = nil
+    UnitName, UnitFullName, Ambiguate = unitName, unitFullName, ambiguate
+end
+print("second name party ok")
+
 do
     -- Group guide: the same guide for two players, Pata (the warrior it is planned for) and us.
     local sentMessages = {}
@@ -1630,6 +1653,28 @@ do
     assert(not profile.errors, "no error left")
 end
 print("loading screen ok")
+
+-- A character with a second name (WoW Forever): the key keeps it, so two characters that share a
+-- first name get a profile each.
+do
+    local unitName, unitFullName = UnitName, UnitFullName
+    UnitName = function() return "Accidental" end
+    assert(FG.PlayerFullName() == "Accidental", "the first name alone when the game gives no second one")
+    UnitFullName = function() return "Accidental Tusk", "" end
+    assert(FG.PlayerFullName() == "Accidental Tusk", "the second name when the game gives one")
+    assert(FG:CharacterKey() == "Accidental Tusk-Realm", "the key of a character with a second name")
+    local normalized = GetNormalizedRealmName
+    GetNormalizedRealmName = function() return "" end
+    FG.keyRealm = nil
+    assert(FG:CharacterKey() == "Accidental Tusk", "no realm: the whole name is the key")
+    GetNormalizedRealmName = normalized
+    FG.keyRealm = nil
+    UnitFullName = function() return "Accidental, Champion of the Horde", "" end
+    assert(FG.PlayerFullName() == "Accidental", "a title is not a second name")
+    UnitName, UnitFullName = unitName, unitFullName
+    assert(FG:CharacterKey() == "Brouz-Realm", "back to the first name")
+end
+print("second name ok")
 
 -- Reputations: every faction of the panel, those under a collapsed header too (opened for the
 -- reading, closed again), headers without points of their own left out.
