@@ -726,3 +726,80 @@ fn computed_profession_visits_keep_their_time_through_editor_replay() {
         );
     }
 }
+
+#[test]
+fn restored_visits_stay_on_the_correct_side_of_flights_and_boats() {
+    use crate::job::{Editor, RouteStep};
+    use crate::testing::{At, Q, Scenario};
+    for boat in [false, true] {
+        for after_travel in [false, true] {
+            let mut p = Scenario::new()
+                .levels(51, 52)
+                .zone(2, "Away")
+                .flight_master(23, "Home", 1, 50.0, 50.0)
+                .flight_master(25, "Away", 2, 50.0, 50.0)
+                .knows_flight(23)
+                .knows_flight(25)
+                .boat(
+                    "Ferry",
+                    At {
+                        zone: 1,
+                        x: 50.0,
+                        y: 50.0,
+                    },
+                    At {
+                        zone: 2,
+                        x: 50.0,
+                        y: 50.0,
+                    },
+                    60.0,
+                )
+                .quest(Q::new(900, "Home quest").level(51).giver(1, 50.0, 50.0))
+                .quest(Q::new(901, "Away quest").level(51).giver(2, 50.0, 50.0))
+                .build();
+            let mut loc = p.model.quests[usize::from(after_travel)].starts[0].clone();
+            loc.id = 123456;
+            p.model.professions = vec![tailoring()];
+            p.model.profession_trainers = vec![ProfessionTrainer {
+                line: LINE,
+                cap: 300,
+                loc,
+                book: None,
+            }];
+            p.model.initial.profession_caps = vec![(LINE, 225)];
+            p.params.profession_trainers = true;
+            let editor = Editor::from_prepared(p);
+            let travel = if boat {
+                serde_json::from_value(serde_json::json!({
+                    "kind":"link", "first":{"name":"Ferry","to":2}, "last":{"name":"Ferry","to":2}
+                }))
+                .unwrap()
+            } else {
+                RouteStep::Fly { from: 23, to: 25 }
+            };
+            let visit = RouteStep::Profession {
+                line: LINE,
+                trainer: 123456,
+                ranks: 8,
+            };
+            let mut steps = vec![RouteStep::Accept { quest: 900 }];
+            if after_travel {
+                steps.extend([travel.clone(), visit]);
+            } else {
+                steps.extend([visit, travel.clone()]);
+            }
+            steps.push(RouteStep::Accept { quest: 901 });
+            let mut old = editor.save(&steps, vec![]).unwrap();
+            old.plan.retain(|s| !matches!(s, RouteStep::Profession { .. }));
+            let (restored, rebuilt) = editor.steps(&old);
+            assert!(rebuilt);
+            assert!(matches!(
+                restored[if after_travel { 2 } else { 1 }],
+                RouteStep::Profession { .. }
+            ));
+            assert_eq!(restored[if after_travel { 1 } else { 2 }], travel);
+            let saved = editor.save(&restored, vec![]).unwrap();
+            assert_eq!(saved.route.total_time, old.route.total_time);
+        }
+    }
+}

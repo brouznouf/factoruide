@@ -7,6 +7,12 @@ import { useT } from "../i18n";
 
 /** Why a step is not possible or does nothing (`fg_route` editor, English as sent), French key of the catalog. */
 export const REASONS: Record<string, string> = {
+  "profession not planned": "métier non prévu",
+  "unknown profession trainer": "maître de métier inconnu",
+  "profession rank not available": "rang de métier indisponible",
+  "learn earlier profession ranks first": "apprendre les rangs de métier précédents d’abord",
+  "profession ranks already learned": "rangs de métier déjà appris",
+
   "walks through a zone too strong for the character": "la route passe par une zone trop forte pour le personnage",
   "quest not available": "quête indisponible pour ce personnage",
   "unknown flight path": "point de vol inconnu",

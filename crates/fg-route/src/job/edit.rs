@@ -828,6 +828,42 @@ impl Editor {
                     let ranks = if book { 1 << rank } else { (1 << (rank + 1)) - 1 };
                     Some(RouteStep::Profession { line, trainer: t.id, ranks })
                 }),
+                StepKind::Fly if services => target.filter(|t| t.kind == TargetKind::Taxi)
+                    .and_then(|t| Some(RouteStep::Fly { from: step.from_taxi?, to: t.id })),
+                StepKind::Link if services => {
+                    let phrase = step.say.iter().find(|p| p.key == "link" || p.key == "link.then");
+                    phrase.and_then(|p| {
+                        let Some(export::Arg::Text(name)) = p.args.get("link") else { return None };
+                        let [continent, x, y] = step.world?;
+                        let first = world.links.iter().filter(|l| l.name == *name && l.from.continent == continent as i64)
+                            .min_by(|a,b| ((a.from.x-x).hypot(a.from.y-y)).total_cmp(&(b.from.x-x).hypot(b.from.y-y)))?;
+                        let last = match p.args.get("last") {
+                            Some(export::Arg::Text(name)) => target.and_then(|t| usize::try_from(t.id).ok())
+                                .and_then(|i| world.links.get(i)).filter(|l| l.name == *name)?,
+                            _ => first,
+                        };
+                        Some(RouteStep::Link {
+                            first: LinkRef { name: first.name.clone(), to: first.to_zone },
+                            last: LinkRef { name: last.name.clone(), to: last.to_zone },
+                        })
+                    })
+                },
+                StepKind::Teleport if services => step.world.and_then(|[continent,x,y]| {
+                    self.prepared.model.teleports.iter().find(|t|
+                        t.to.pos.continent == continent as i64 && (t.to.pos.x-x).hypot(t.to.pos.y-y) < 1.0)
+                        .map(|t| RouteStep::Teleport { spell: t.name.clone() })
+                }),
+                StepKind::DeathSkip if services => Some(RouteStep::DeathSkip),
+                StepKind::Abandon if services => quest.map(|quest| RouteStep::Abandon { quest }),
+                StepKind::Grind if services => step.say.iter().find_map(|p| match p.key.as_str() {
+                    "grind" => match p.args.get("level") {
+                        Some(export::Arg::Num(level)) => Some(RouteStep::GrindTo { level: *level }), _ => None,
+                    },
+                    "grind.mobs" | "grind.reputation" => match p.args.get("mobs") {
+                        Some(export::Arg::Num(mobs)) => u32::try_from(*mobs).ok().map(|mobs| RouteStep::Grind { mobs }), _ => None,
+                    },
+                    _ => None,
+                }),
                 StepKind::Train if services => target.map(|t| RouteStep::Train { trainer: t.id }),
                 StepKind::Sell if services => target.map(|t| RouteStep::Sell { vendor: t.id }),
                 StepKind::Hearth => Some(RouteStep::Hearth {
