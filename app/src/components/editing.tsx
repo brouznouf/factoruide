@@ -64,6 +64,7 @@ export const KINDS: Record<RouteStep["kind"], { css: string; label: string }> = 
   teleport: { css: "teleport", label: "Téléportation" },
   deathskip: { css: "deathskip", label: "Mort volontaire" },
   train: { css: "train", label: "Entraîneur" },
+  profession: { css: "profession", label: "Entraîneur" },
   sell: { css: "train", label: "Vendeur" },
   abandon: { css: "abandon", label: "Abandonner" },
   grind: { css: "grind", label: "Farmer" },
@@ -113,6 +114,7 @@ export function useNames(catalog: EditCatalog | undefined) {
           return s.spell;
         case "deathskip":
           return t("Mourir et revenir à l'ange de la mort le plus proche");
+        case "profession":
         case "train": {
           const trainer = trainers.get(s.trainer);
           return t("S'entraîner auprès de {name} ({zone})", { name: trainer?.name ?? `#${s.trainer}`, zone: trainer?.zone ?? "?" });

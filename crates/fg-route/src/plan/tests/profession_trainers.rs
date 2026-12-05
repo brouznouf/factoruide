@@ -449,3 +449,280 @@ fn the_expert_rank_of_cooking_comes_from_its_book() {
         "{events:?}"
     );
 }
+
+#[test]
+fn profession_visits_expand_into_explicit_steps_and_survive_editor_saves() {
+    use crate::job::{Editor, RouteStep};
+    use crate::model::Names;
+    use crate::plan::Edit;
+    for away in [50.0, 1500.0] {
+        let mut p = tailor_with_trainer(300, away);
+        p.profile.from_level = 51;
+        p.model.quests[0].level = 51;
+        p.model.initial.profession_caps = vec![(LINE, 225)];
+        p.model.profession_trainers[0].loc.id = 123456;
+        let input = [Edit::Stop {
+            stop: Stop::quest(0, Kind::Accept),
+            farm: false,
+            spot: None,
+        }];
+        let expanded = planner(&p).expand(&input);
+        assert!(expanded.contains(&Edit::Profession {
+            profession: 0,
+            trainer: 0,
+            ranks: 0b1000
+        }));
+        let editor = Editor::from_prepared(p);
+        let visit = RouteStep::Profession {
+            line: LINE,
+            trainer: 123456,
+            ranks: 0b1000,
+        };
+        let encoded = serde_json::to_string(&visit).unwrap();
+        assert_eq!(serde_json::from_str::<RouteStep>(&encoded).unwrap(), visit);
+        let steps = [
+            visit.clone(),
+            visit.clone(),
+            RouteStep::Accept { quest: 900_000 },
+            RouteStep::TurnIn { quest: 900_000 },
+        ];
+        let report = editor.simulate(&steps, &Names::default());
+        assert_eq!(report.errors, 0);
+        assert_eq!(report.steps[0].status, "done");
+        assert_eq!(report.steps[1].status, "skipped");
+        assert_eq!(report.breakdown.training, 30.0, "one lesson");
+        let saved = editor.save(&steps, vec![]).unwrap();
+        assert_eq!(
+            saved
+                .route
+                .steps
+                .iter()
+                .filter(|s| s.kind == crate::export::StepKind::Profession)
+                .count(),
+            1
+        );
+        let (opened, _) = editor.steps(&saved);
+        let saved_again = editor.save(&opened, vec![]).unwrap();
+        assert_eq!(saved_again.route.total_time, saved.route.total_time);
+        assert_eq!(
+            saved_again
+                .route
+                .steps
+                .iter()
+                .filter(|s| s.kind == crate::export::StepKind::Profession)
+                .count(),
+            1
+        );
+
+        // The released explicit plan omitted the visit, while its rendered guide kept it.
+        let mut old = saved.clone();
+        old.plan.retain(|s| !matches!(s, RouteStep::Profession { .. }));
+        let (restored, _) = editor.steps(&old);
+        assert!(matches!(
+            restored[0],
+            RouteStep::Profession {
+                line: LINE,
+                trainer: 123456,
+                ..
+            }
+        ));
+        assert_eq!(editor.simulate(&restored, &Names::default()).errors, 0);
+        // Removing a visit in the editor must not secretly put it back.
+        let removed = editor.save(&[], vec![]).unwrap();
+        assert_eq!(editor.steps(&removed).0, Vec::<RouteStep>::new());
+    }
+}
+
+#[test]
+fn edited_profession_visits_check_eligibility_and_provider() {
+    use crate::job::{Editor, RouteStep};
+    use crate::model::Names;
+    let mut p = tailor_with_trainer(300, 50.0);
+    p.profile.from_level = 20;
+    p.model.initial.profession_caps = vec![(LINE, 150)];
+    p.model.profession_trainers[0].loc.id = 123456;
+    let editor = Editor::from_prepared(p);
+    for (line, trainer, ranks) in [
+        (LINE, 123456, 8),
+        (LINE, 123456, 0),
+        (LINE, 123456, 16),
+        (171, 123456, 1),
+        (LINE, 999999, 1),
+    ] {
+        let steps = [RouteStep::Profession { line, trainer, ranks }];
+        assert_eq!(editor.simulate(&steps, &Names::default()).errors, 1);
+        assert!(editor.save(&steps, vec![]).is_err());
+    }
+}
+
+#[test]
+fn explicit_expert_book_keeps_prerequisites_and_learns_only_once() {
+    use crate::job::{Editor, RouteStep};
+    use crate::model::Names;
+    let mut p = secondary_with_book("cooking", 125);
+    p.model.profession_trainers[0].loc.id = 123456;
+    let steps = [RouteStep::Profession {
+        line: 185,
+        trainer: 123456,
+        ranks: 4,
+    }];
+    let editor = Editor::from_prepared(p);
+    let saved = editor.save(&steps, vec![]).unwrap();
+    assert!(
+        saved
+            .route
+            .steps
+            .iter()
+            .any(|s| s.kind == crate::export::StepKind::Profession && s.skill == Some(225))
+    );
+    assert_eq!(editor.simulate(&editor.steps(&saved).0, &Names::default()).errors, 0);
+    let mut p = secondary_with_book("cooking", 125);
+    p.model.profession_trainers[0].loc.id = 123456;
+    p.model.initial.profession_caps = vec![(185, 75)];
+    assert_eq!(Editor::from_prepared(p).simulate(&steps, &Names::default()).errors, 1);
+}
+
+#[test]
+fn deleting_lower_rank_training_does_not_allow_an_artisan_lesson() {
+    use crate::job::{Editor, RouteStep};
+    let mut p = tailor_with_trainer(300, 50.0);
+    p.profile.from_level = 51;
+    p.model.initial.profession_caps = vec![(LINE, 0)];
+    p.model.profession_trainers[0].loc.id = 123456;
+    let editor = Editor::from_prepared(p);
+    assert!(
+        editor
+            .save(
+                &[RouteStep::Profession {
+                    line: LINE,
+                    trainer: 123456,
+                    ranks: 8
+                }],
+                vec![]
+            )
+            .is_err()
+    );
+    assert!(
+        editor
+            .save(
+                &[RouteStep::Profession {
+                    line: LINE,
+                    trainer: 123456,
+                    ranks: 15
+                }],
+                vec![]
+            )
+            .is_ok()
+    );
+}
+
+#[test]
+fn restored_profession_visit_stays_after_repeated_vendor_and_quest_anchors() {
+    use crate::job::{Editor, RouteStep};
+    let mut p = tailor_with_trainer(300, 50.0);
+    p.profile.from_level = 51;
+    p.model.quests[0].level = 51;
+    p.model.initial.profession_caps = vec![(LINE, 225)];
+    p.model.profession_trainers[0].loc.id = 123456;
+    let mut vendor = p.model.start.clone();
+    vendor.id = 98765;
+    p.model.vendors = vec![vendor];
+    let editor = Editor::from_prepared(p);
+    let steps = [
+        RouteStep::Sell { vendor: 98765 },
+        RouteStep::Accept { quest: 900_000 },
+        RouteStep::Profession {
+            line: LINE,
+            trainer: 123456,
+            ranks: 8,
+        },
+        RouteStep::Sell { vendor: 98765 },
+        RouteStep::TurnIn { quest: 900_000 },
+    ];
+    let mut old = editor.save(&steps, vec![]).unwrap();
+    old.plan.retain(|s| !matches!(s, RouteStep::Profession { .. }));
+    let (restored, rebuilt) = editor.steps(&old);
+    assert!(rebuilt);
+    assert_eq!(restored.len(), 5);
+    assert_eq!(restored[0], steps[0]);
+    assert_eq!(restored[1], steps[1]);
+    assert!(matches!(restored[2], RouteStep::Profession { .. }));
+    assert_eq!(restored[3..], steps[3..]);
+    assert_eq!(
+        editor.save(&restored, vec![]).unwrap().route.total_time,
+        old.route.total_time
+    );
+
+    // Delete the lesson but retain the actual route around it; reopening cannot restore it.
+    let removed = editor.save(&old.plan, vec![]).unwrap();
+    assert_eq!(editor.steps(&removed).0, old.plan);
+}
+
+#[test]
+fn a_known_trainer_cannot_teach_a_rank_above_its_cap() {
+    use crate::job::{Editor, RouteStep};
+    let mut p = tailor_with_trainer(150, 50.0);
+    p.profile.from_level = 51;
+    p.model.initial.profession_caps = vec![(LINE, 150)];
+    p.model.profession_trainers[0].loc.id = 123456;
+    assert!(
+        Editor::from_prepared(p)
+            .save(
+                &[RouteStep::Profession {
+                    line: LINE,
+                    trainer: 123456,
+                    ranks: 4
+                }],
+                vec![]
+            )
+            .is_err()
+    );
+}
+
+#[test]
+fn computed_profession_visits_keep_their_time_through_editor_replay() {
+    use crate::job::{self, Editor, PlanRequest, RouteStep};
+    use crate::model::Names;
+    for away in [50.0, 1500.0] {
+        let mut p = tailor_with_trainer(300, away);
+        p.profile.from_level = 51;
+        p.profile.to_level = 52;
+        p.model.quests[0].level = 51;
+        p.model.quests[0].required = true;
+        p.model.quests[0].xp = 1000;
+        p.model.initial.profession_caps = vec![(LINE, 225)];
+        p.model.profession_trainers[0].loc.id = 123456;
+        let request: PlanRequest = serde_json::from_value(serde_json::json!({
+            "race":"human", "class":"warrior", "from_level":51, "to_level":52
+        }))
+        .unwrap();
+        let interrupt = job::Interrupt::default();
+        interrupt.stop();
+        let (out, prepared) = job::plan_prepared(p, &request, &|_| {}, &interrupt, None).unwrap();
+        assert!(out.plan.iter().any(|s| matches!(
+            s,
+            RouteStep::Profession {
+                trainer: 123456,
+                ranks: 8,
+                ..
+            }
+        )));
+        let editor = Editor::from_prepared(prepared);
+        let (steps, rebuilt) = editor.steps(&out);
+        assert!(!rebuilt);
+        let replay = editor.simulate(&steps, &Names::default());
+        assert_eq!(replay.errors, 0);
+        assert_eq!(replay.total_time, out.route.total_time);
+        let saved = editor.save(&steps, vec![]).unwrap();
+        assert_eq!(saved.route.total_time, out.route.total_time);
+        assert_eq!(
+            saved
+                .route
+                .steps
+                .iter()
+                .filter(|s| s.kind == crate::export::StepKind::Profession)
+                .count(),
+            1
+        );
+    }
+}

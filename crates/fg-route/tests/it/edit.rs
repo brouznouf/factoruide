@@ -72,6 +72,7 @@ fn every_thing_done_is_a_step_of_its_own() {
             RouteStep::Teleport { .. } => StepKind::Teleport,
             RouteStep::DeathSkip => StepKind::DeathSkip,
             RouteStep::Train { .. } => StepKind::Train,
+            RouteStep::Profession { .. } => StepKind::Profession,
             RouteStep::Sell { .. } => StepKind::Sell,
             RouteStep::Dungeon { .. } => StepKind::Dungeon,
             RouteStep::Abandon { .. } => StepKind::Abandon,

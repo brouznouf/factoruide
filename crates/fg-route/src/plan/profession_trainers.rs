@@ -92,21 +92,16 @@ impl Simulator<'_> {
     fn profession_visit(&self, s: &mut State) -> Option<(usize, usize, u8)> {
         for (p, plan) in self.model.professions.iter().enumerate().take(s.ranks.len()) {
             let line = crate::profession::skill_line(&plan.key);
-            let skill = plan.curve.get(s.level.clamp(0, 60) as usize).copied().unwrap_or(0);
-            let book = crate::profession::expert_book(line);
+            let skill = plan.skill_at(s.level);
             let known = s.ranks[p];
             // The ranks open (the game lets them be learned), not learned yet, and needed.
             let mut open = 0u8;
             let mut needed = 0u8;
             for (r, rank) in RANKS.iter().enumerate() {
-                let level = match book {
-                    Some(book) if r == EXPERT => book.level_in(self.params.edition),
-                    _ => rank.level,
-                };
                 // Apprentice serves every positive goal; later ranks only serve goals past
                 // the previous cap, even when their trainer or book vendor is nearby.
                 let useful = plan.target > if r == 0 { 0 } else { rank.due };
-                if useful && known & 1 << r == 0 && s.level >= level.max(plan.start) && skill >= rank.skill {
+                if useful && known & 1 << r == 0 && self.profession_rank_open(s, p, r) {
                     open |= 1 << r;
                     if skill > rank.due {
                         needed |= 1 << r;
@@ -150,7 +145,7 @@ impl Simulator<'_> {
 
     /// The ranks (a bit each) a trainer teaches: those up to the cap its title says, or the expert
     /// rank alone for a vendor of its book.
-    fn taught_by(trainer: &crate::model::ProfessionTrainer) -> u8 {
+    pub(super) fn taught_by(trainer: &crate::model::ProfessionTrainer) -> u8 {
         if trainer.book.is_some() {
             return 1 << EXPERT;
         }
@@ -161,9 +156,26 @@ impl Simulator<'_> {
             .fold(0, |bits, (r, _)| bits | 1 << r)
     }
 
+    /// Validate the ranks explicitly requested by an edited visit.
+    pub(super) fn profession_ranks_open(&self, s: &State, profession: usize, ranks: u8) -> bool {
+        ranks != 0
+            && ranks & !0b1111 == 0
+            && (0..RANKS.len()).all(|r| ranks & (1 << r) == 0 || self.profession_rank_open(s, profession, r))
+    }
+
+    fn profession_rank_open(&self, s: &State, profession: usize, r: usize) -> bool {
+        let plan = &self.model.professions[profession];
+        let rank = &RANKS[r];
+        let level = match crate::profession::expert_book(crate::profession::skill_line(&plan.key)) {
+            Some(book) if r == EXPERT => book.level_in(self.params.edition),
+            _ => rank.level,
+        };
+        s.level >= level.max(plan.start) && plan.skill_at(s.level) >= rank.skill
+    }
+
     /// Learn `learns` of profession `profession` at its trainer `trainer`: a detour when it is
     /// close (`train_radius`), else a trip there.
-    fn train_profession_at(
+    pub(super) fn train_profession_at(
         &self,
         s: &mut State,
         profession: usize,

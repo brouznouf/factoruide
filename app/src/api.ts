@@ -966,6 +966,7 @@ export type RouteStep =
   | { kind: "deathskip" }
   /** Learn the class spells at a trainer (NPC ID). */
   | { kind: "train"; trainer: number }
+  | { kind: "profession"; line: number; trainer: number; ranks: number }
   /** Sell the bags' loot at a vendor (NPC ID). */
   | { kind: "sell"; vendor: number }
   | { kind: "abandon"; quest: number }

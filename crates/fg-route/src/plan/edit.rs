@@ -25,6 +25,12 @@ pub enum Edit {
     DeathSkip,
     /// Learn the class spells at a trainer (`Model::trainers`).
     Train { trainer: usize },
+    /// Learn specified profession ranks at a trainer or book vendor.
+    Profession {
+        profession: usize,
+        trainer: usize,
+        ranks: u8,
+    },
     /// Sell the bags' loot at a vendor (`Model::vendors`).
     Sell { vendor: usize },
     /// Give up a quest of the log.
@@ -178,6 +184,11 @@ impl Planner<'_> {
                         Edit::Teleport { to } => self.edit_teleport(&mut s, to, &mut trace),
                         Edit::DeathSkip => self.edit_death_skip(sim, &mut s, &mut trace),
                         Edit::Train { trainer } => self.edit_train(sim, &mut s, trainer, &mut trace),
+                        Edit::Profession {
+                            profession,
+                            trainer,
+                            ranks,
+                        } => self.edit_profession(sim, &mut s, profession, trainer, ranks, &mut trace),
                         Edit::Sell { vendor } => self.edit_sell(sim, &mut s, vendor, &mut trace),
                         Edit::Abandon { quest } => {
                             let i = quest as usize;
@@ -493,6 +504,37 @@ impl Planner<'_> {
         Outcome::Done
     }
 
+    fn edit_profession(
+        &self,
+        sim: Simulator<'_>,
+        s: &mut State,
+        profession: usize,
+        trainer: usize,
+        ranks: u8,
+        trace: &mut Vec<Timed>,
+    ) -> Outcome {
+        let teacher = &self.model.profession_trainers[trainer];
+        if !sim.profession_ranks_open(s, profession, ranks) || ranks & !Simulator::taught_by(teacher) != 0 {
+            return Outcome::Invalid("profession rank not available");
+        }
+        let learns = ranks & !s.ranks[profession];
+        if learns == 0 {
+            return Outcome::Skipped("profession ranks already learned");
+        }
+        let lower = (1u8 << ranks.ilog2()) - 1;
+        if (s.ranks[profession] | ranks) & lower != lower {
+            return Outcome::Invalid("learn earlier profession ranks first");
+        }
+        let (saved, mark) = (s.clone(), trace.len());
+        sim.train_profession_at(s, profession, trainer, learns, &mut recorder(&mut Some(&mut *trace)));
+        if !s.time.is_finite() {
+            *s = saved;
+            trace.truncate(mark);
+            return Outcome::Invalid("unreachable");
+        }
+        Outcome::Done
+    }
+
     fn edit_sell(&self, sim: Simulator<'_>, s: &mut State, vendor: usize, trace: &mut Vec<Timed>) -> Outcome {
         if vendor >= self.model.vendors.len() {
             return Outcome::Invalid("unknown vendor");
@@ -554,6 +596,16 @@ impl Planner<'_> {
                     Event::Teleport { to } => Edit::Teleport { to },
                     Event::DeathSkip { .. } => Edit::DeathSkip,
                     Event::Train { trainer, .. } => Edit::Train { trainer },
+                    Event::ProfTrain {
+                        profession,
+                        trainer,
+                        ranks,
+                        ..
+                    } => Edit::Profession {
+                        profession,
+                        trainer,
+                        ranks,
+                    },
                     Event::Sell { vendor } => Edit::Sell { vendor },
                     Event::Abandon { quest } => Edit::Abandon { quest: quest as u32 },
                     Event::Grind { to_level, .. } => Edit::GrindTo { level: to_level },
@@ -561,14 +613,12 @@ impl Planner<'_> {
                     // Kept as its kills where they were done (an edited route follows no
                     // reputation).
                     Event::GrindReputation { kills, .. } => Edit::Grind { mobs: kills },
-                    // Profession trainer visits belong to the planner: an edited route has none.
                     // A dungeon is entered by its first stop inside.
                     Event::Reward { .. }
                     | Event::Enter { .. }
                     | Event::Farm { .. }
                     | Event::Shortcut { .. }
-                    | Event::CatchUp { .. }
-                    | Event::ProfTrain { .. } => {
+                    | Event::CatchUp { .. } => {
                         continue;
                     }
                 };
@@ -616,6 +666,16 @@ fn is_own(edit: Edit, event: &Event) -> bool {
         (Edit::Link { first, last }, Event::Link { first: a, last: b }) => (first, last) == (*a, *b),
         (Edit::Teleport { to }, Event::Teleport { to: done }) => to == *done,
         (Edit::Train { trainer }, Event::Train { trainer: done, .. }) => trainer == *done,
+        (
+            Edit::Profession {
+                profession, trainer, ..
+            },
+            Event::ProfTrain {
+                profession: p,
+                trainer: t,
+                ..
+            },
+        ) => (profession, trainer) == (*p, *t),
         (Edit::Sell { vendor }, Event::Sell { vendor: done }) => vendor == *done,
         (Edit::Abandon { quest }, Event::Abandon { quest: done }) => quest as usize == *done,
         (Edit::Grind { .. }, Event::GrindMobs { .. })

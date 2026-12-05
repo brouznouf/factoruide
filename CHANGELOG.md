@@ -10,6 +10,7 @@ An addon change also goes, in the same words, under Unreleased in that addon's o
 
 ### App
 
+- Editing and saving a guide keeps its profession trainer and book visits, including visits recovered from older guides.
 - Saved guides for app-created characters keep the selected starting inn when their settings reopen.
 - Saved objective guides show their must-have quests and completion bounds, and let you remove them.
 
