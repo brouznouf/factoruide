@@ -143,3 +143,67 @@ events = [{ objective = 1, text = "Defeat 12 summoned Mana Surges, then return t
 [[quest]]
 id = 9259
 reputation_below = { faction = 21, value = 0 }
+
+# Timbermaw standing requirements from upstream PR #202, until the bundled database includes them.
+# https://github.com/brouznouf/factoruide/pull/202
+# The existing reputation planner grinds to Neutral before pickup. Report to Rageroar,
+# Later, Satyr and Running Firewater are restricted as a whole although only their turn-in is blocked.
+[[quest]]
+id = 86752 # Report to Rageroar
+required_reputation = { faction = 576, min = 0 }
+
+[[quest]]
+id = 86777 # Master Feardred
+required_reputation = { faction = 576, min = 0 }
+
+[[quest]]
+id = 86791 # Missing Blackmaw Scouts
+required_reputation = { faction = 576, min = 0 }
+
+[[quest]]
+id = 86792 # Thinning Their Forces
+required_reputation = { faction = 576, min = 0 }
+
+[[quest]]
+id = 86796 # Later, Satyr
+required_reputation = { faction = 576, min = 0 }
+
+[[quest]]
+id = 86797 # Return to Rageroar
+required_reputation = { faction = 576, min = 0 }
+
+[[quest]]
+id = 86798 # Timbermaw Reinforcements
+required_reputation = { faction = 576, min = 0 }
+
+[[quest]]
+id = 86799 # Encroaching Corruption
+required_reputation = { faction = 576, min = 0 }
+
+[[quest]]
+id = 86804 # An Unlikely Source
+required_reputation = { faction = 576, min = 0 }
+
+[[quest]]
+id = 86812 # Transmuted Tincture
+required_reputation = { faction = 576, min = 0 }
+
+[[quest]]
+id = 86813 # Potential Panacea
+required_reputation = { faction = 576, min = 0 }
+
+[[quest]]
+id = 86814 # Blackmaw Counter-Offensive
+required_reputation = { faction = 576, min = 0 }
+
+[[quest]]
+id = 86927 # Running Firewater
+required_reputation = { faction = 576, min = 0 }
+
+[[quest]]
+id = 87346 # Chieftain Bloodmaw
+required_reputation = { faction = 576, min = 0 }
+
+[[quest]]
+id = 92065 # Blackmaw Reclamation
+required_reputation = { faction = 576, min = 0 }

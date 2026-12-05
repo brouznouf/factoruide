@@ -19,4 +19,5 @@ mod riverglades_locations;
 mod riverglades_objectives;
 mod riverglades_starters;
 mod routes;
+mod timbermaw;
 mod timeline;
