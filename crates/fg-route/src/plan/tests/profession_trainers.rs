@@ -728,10 +728,10 @@ fn computed_profession_visits_keep_their_time_through_editor_replay() {
 }
 
 #[test]
-fn restored_visits_stay_on_the_correct_side_of_flights_and_boats() {
+fn restored_visits_stay_on_the_correct_side_of_flights_boats_and_teleports() {
     use crate::job::{Editor, RouteStep};
     use crate::testing::{At, Q, Scenario};
-    for boat in [false, true] {
+    for travel_kind in 0..3 {
         for after_travel in [false, true] {
             let mut p = Scenario::new()
                 .levels(51, 52)
@@ -740,6 +740,7 @@ fn restored_visits_stay_on_the_correct_side_of_flights_and_boats() {
                 .flight_master(25, "Away", 2, 50.0, 50.0)
                 .knows_flight(23)
                 .knows_flight(25)
+                .teleport("Teleport Away", 1, 2, 50.0, 50.0)
                 .boat(
                     "Ferry",
                     At {
@@ -757,6 +758,8 @@ fn restored_visits_stay_on_the_correct_side_of_flights_and_boats() {
                 .quest(Q::new(900, "Home quest").level(51).giver(1, 50.0, 50.0))
                 .quest(Q::new(901, "Away quest").level(51).giver(2, 50.0, 50.0))
                 .build();
+            p.model.teleports[0].ability = 1;
+            p.model.initial.abilities = 1;
             let mut loc = p.model.quests[usize::from(after_travel)].starts[0].clone();
             loc.id = 123456;
             p.model.professions = vec![tailoring()];
@@ -769,11 +772,15 @@ fn restored_visits_stay_on_the_correct_side_of_flights_and_boats() {
             p.model.initial.profession_caps = vec![(LINE, 225)];
             p.params.profession_trainers = true;
             let editor = Editor::from_prepared(p);
-            let travel = if boat {
+            let travel = if travel_kind == 1 {
                 serde_json::from_value(serde_json::json!({
                     "kind":"link", "first":{"name":"Ferry","to":2}, "last":{"name":"Ferry","to":2}
                 }))
                 .unwrap()
+            } else if travel_kind == 2 {
+                RouteStep::Teleport {
+                    spell: "Teleport Away".into(),
+                }
             } else {
                 RouteStep::Fly { from: 23, to: 25 }
             };
