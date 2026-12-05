@@ -423,6 +423,15 @@ fn quest_rows(conn: &Connection, overrides: &[QuestOverride]) -> Result<Vec<Ques
         {
             row.min_level = Some(minimum);
         }
+        if let Some(requirement) = overrides
+            .iter()
+            .rev()
+            .filter(|q| q.id == row.id)
+            .find_map(|q| q.required_reputation)
+        {
+            row.rep = Some(requirement.faction);
+            row.rep_min = Some(requirement.min);
+        }
         out.push(row);
     }
     Ok(out)

@@ -795,6 +795,8 @@ pub struct QuestOverride {
     pub available: Option<bool>,
     /// Minimum pickup level, including a quest-starting item's requirement.
     pub min_level: Option<i64>,
+    /// Minimum reputation at pickup, counted from the bottom of Neutral.
+    pub required_reputation: Option<ReputationRequirement>,
     /// Strict reputation ceiling at pickup, counted from the bottom of Neutral.
     pub reputation_below: Option<ReputationCeiling>,
     /// An item that starts the quest; its existing loot sources still apply.
@@ -813,6 +815,13 @@ pub struct QuestOverride {
     pub objectives: Option<Vec<QuestObjective>>,
     /// Quest-local summoned events, retaining source objective slots and credit.
     pub events: Option<Vec<QuestEvent>>,
+}
+
+/// The minimum standing a quest asks for (Neutral 0, Friendly 3000, Honored 9000).
+#[derive(Debug, Clone, Copy, serde::Deserialize)]
+pub struct ReputationRequirement {
+    pub faction: i64,
+    pub min: i64,
 }
 
 /// A quest available only while a faction's standing is strictly below the given value.
