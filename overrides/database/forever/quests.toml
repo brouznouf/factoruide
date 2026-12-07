@@ -1332,34 +1332,21 @@ races_mask = 4294967300
 remove_starts = [{ type = "npc", id = 257446 }]
 
 [[quest]]
-# Seeking Caitlin only sends to Caitlin Grassman, who gives Lost in the Thicket Things.
-id = 95737
-breadcrumb_for = 95647
-
-[[quest]]
 # Grant's Shield, Silvia's Sword and Ira's Dagger: Darkshire quests started by an item (quest
-# caches), handed in to Sirra Von'Indi, not Bath'rah the Windwatcher in Alterac (the giver of the
-# shaman quests the first two replaced). Grant's Shield was taken and handed in by a warrior
+# caches), handed in to Sirra Von'Indi. Grant's Shield was taken and handed in by a warrior
 # (recorded in game).
 id = 79362
 races_mask = 0 # everyone: the Valor family's four weapon quests are open to both factions and all classes (confirmed in game)
-classes_mask = 0
-remove_starts = [{ type = "npc", id = 6176 }]
-remove_ends = [{ type = "npc", id = 6176 }]
 
 [[quest]]
 id = 79363
 races_mask = 0
-classes_mask = 0
-remove_starts = [{ type = "npc", id = 6176 }]
-remove_ends = [{ type = "npc", id = 6176 }]
 
 [[quest]]
 # Ira's Dagger: the dagger was looted from a Lost Stalker and the quest taken from it (recorded in
 # game).
 id = 96137
 races_mask = 0
-remove_starts = [{ type = "npc", id = 6176 }]
 
 [[quest]]
 # Merrick's Bow: same family, same hand-in; open to everyone like the three others.
@@ -1885,8 +1872,6 @@ y = -1
 
 [[quest]]
 id = 95647
-remove_ends = [{ type = "npc", id = 1480 }]
-ends = [{ type = "npc", id = 262681 }]
 objectives = [{ type = "creature", id = 262681, amount = 1, text = "Find Ardin Grassman in the Excavation Site" }]
 
 # Creatures placed in the capitals and starting towns with no side known: an elite Infernal (an
@@ -2200,15 +2185,6 @@ pre_all = [97047]
 id = 94929
 pre_all = [1398]
 
-[[quest]]
-# Razormaw Needling: taken without Crimson Crate Delivery, which only leads to it.
-id = 98245
-remove_pre = [98240]
-
-[[quest]]
-id = 98240
-breadcrumb_for = 98245
-
 [[drop]]
 # Primitive Key (Where's the Key?): 20 to 60 Bloodscalps killed for it.
 item = 277957
@@ -2403,10 +2379,8 @@ y = 95.5
 
 [[quest]]
 # Test Your Theory: Uthek's Staff lies by the pond in Desolace; joined with the Draenethyst
-# Crystal, it dispels the Accursed Skull on the pile beside it. Its quest page gives it no side
-# (the Gelkis chain is the Alliance's: A Cleansing Cry before it).
+# Crystal, it dispels the Accursed Skull on the pile beside it. Only at Friendly with the Gelkis.
 id = 93045
-races_mask = 0
 required_reputation = { faction = 92, min = 9000 }
 objectives = [{ type = "trigger", text = "Dispel the Accursed Skull with Uthek's Draenethyst Staff", at = { zone = 405, x = 42.0, y = 82.0 } }]
 
