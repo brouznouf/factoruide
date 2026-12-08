@@ -1,0 +1,49 @@
+# A lone elite (Hogger's kind): one quest to kill it, another for an item only it drops.
+
+[[npc]]
+id = 93200
+name = "Watch Captain"
+level = 20
+npc_flags = 2
+friendly_to = "A"
+at = [{ zone = 12, x = 42.0, y = 66.0, z = 57 }]
+
+[[npc]]
+id = 93201
+name = "Old Fang"
+level = 18
+rank = 1
+at = [{ zone = 12, x = 60.0, y = 50.0, z = 50 }]
+
+[[item]]
+id = 93300
+name = "Old Fang's Collar"
+level = 1
+class = 12
+drops = [{ npc = 93201 }]
+
+[[quest]]
+id = 93400
+name = "The Old Fang"
+level = 20
+min_level = 1
+races_mask = 4294967373
+zone = 12
+xp = 900
+objectives_text = "Kill Old Fang."
+starts = [{ npc = 93200 }]
+ends = [{ npc = 93200 }]
+objectives = [{ creature = 93201, amount = 1 }]
+
+[[quest]]
+id = 93401
+name = "Proof of the Hunt"
+level = 20
+min_level = 1
+races_mask = 4294967373
+zone = 12
+xp = 900
+objectives_text = "Bring Old Fang's Collar to the Watch Captain."
+starts = [{ npc = 93200 }]
+ends = [{ npc = 93200 }]
+objectives = [{ item = 93300, amount = 1 }]

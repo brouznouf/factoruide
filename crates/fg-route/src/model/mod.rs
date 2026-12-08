@@ -461,10 +461,21 @@ fn build_quests(
     (quests, skipped)
 }
 
-/// The quests the player asked for: the must-haves, those of a dungeon forced with its quests or
-/// of an objective guide's objectives, and every quest they need first.
+/// The quests the player asked for: the must-haves, the class quests asked for, those of a dungeon
+/// forced with its quests or of an objective guide's objectives, and every quest they need first.
 fn asked_quests(sources: &Sources, profile: &Profile, params: &Params) -> HashSet<i64> {
     let mut todo: Vec<i64> = profile.required_quests.iter().map(|q| q.id).collect();
+    // The class quests the guide asks for (`Quest::mandatory`): a spell is not left behind for an
+    // elite in its chain.
+    todo.extend(sources.class_quest_ids.iter().copied());
+    if params.all_class_quests {
+        todo.extend(
+            (sources.rows.iter())
+                .filter(|r| profile.class_ids().iter().any(|&c| r.of_class(c)))
+                .filter(|r| r.min_level.unwrap_or(1) <= profile.to_level)
+                .map(|r| r.id),
+        );
+    }
     todo.extend(
         (sources.rows.iter())
             .filter(|r| {

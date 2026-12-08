@@ -337,7 +337,7 @@ fn objective_finished_on_the_way_is_not_done_twice() {
 /// Elite camps need a few more levels than a lone elite, not a multiple of the level.
 #[test]
 fn elite_camp_needs_a_few_levels_more() {
-    let p = human_warrior();
+    let p = &prepare("human", "warrior", 30, &["progression=cautious", "allow_elite=true"]);
     let planner = planner(p);
     let tharilzun = quest(p, 19).unwrap();
     let q = &p.model.quests[tharilzun as usize];

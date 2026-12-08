@@ -11,6 +11,7 @@ An addon change also goes, in the same words, under Unreleased in that addon's o
 ### Guides
 
 - Escorts are done in one go: the guide no longer leaves one for other quests and comes back to it later.
+- Elite quests left out means no elite at all: lone elites are kept only if you allow them in the advanced settings, and required class quests keep theirs.
 
 ### Addon
 

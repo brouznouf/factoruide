@@ -777,6 +777,31 @@ fn a_must_have_chain_keeps_crafted_items_and_elites() {
     assert!(has(&p, 93000), "the elites fought");
 }
 
+/// Elites off means no elite at all by default: a single elite to kill, or an item only an
+/// elite drops, leaves its quest out; with lone elites allowed (advanced setting) or elites on,
+/// both are planned.
+#[test]
+fn elites_off_leave_out_a_lone_elite() {
+    let conn = Fixture::new(Edition::Forever).file("forever_lone_elite").open();
+    let overrides = Overrides::load_edition(&repo().join("overrides"), Edition::Forever).unwrap();
+    let prepare = |elites: bool, lone: u32| {
+        let mut request = request("human", "warrior", &[]);
+        let params = [format!("allow_elite={elites}"), format!("solo_elite_kills={lone}")];
+        request.params = Some(overrides.params.with_overrides(&params).unwrap());
+        job::prepare(&conn, &overrides, &request, &|_| {}).expect("planned")
+    };
+    let has = |p: &job::Prepared, id: i64| p.model.index.contains_key(&id);
+    let defaults = overrides.params.with_overrides(&[]).unwrap();
+    let p = prepare(false, defaults.solo_elite_kills as u32);
+    assert!(!has(&p, 93400), "the elite to kill left out");
+    assert!(!has(&p, 93401), "the elite's item left out");
+    let p = prepare(false, 2);
+    assert!(has(&p, 93400), "the lone elite killed");
+    assert!(has(&p, 93401), "the lone elite's item looted");
+    let p = prepare(true, 0);
+    assert!(has(&p, 93400) && has(&p, 93401), "both planned with elites");
+}
+
 /// A class chain of eight quests going back and forth between far places (the dwarf shaman's Call
 /// of Water), level 12, gray from level 18, with forty quests at hand that give more XP, planned from
 /// `from`: the levels its last quest is turned in at, the route valid.

@@ -114,7 +114,8 @@ pub struct Params {
     /// up with the crowd, each player waits as if alone.
     pub dynamic_respawn: f64,
     /// Without `allow_elite`, elite objectives of at most this many kills are kept anyway: the
-    /// lone elites a player kills solo (Hogger, Tharil'zun, Mor'Ladim...). 0 = none.
+    /// lone elites a player kills solo (Hogger, Tharil'zun, Mor'Ladim...). 0 (the default) =
+    /// none, elites off leave out every elite.
     pub solo_elite_kills: f64,
     /// Construction plan drawn at random for each candidate of the race (zone_stay,
     /// continent_stay, fit and efficiency weights); off: the values below are used as they are.
@@ -558,7 +559,7 @@ impl Default for Params {
             crowd_by_level: vec![1.0, 0.9, 0.8, 0.6, 0.5],
             respawn_time: 300.0,
             dynamic_respawn: 0.5,
-            solo_elite_kills: 2.0,
+            solo_elite_kills: 0.0,
             zone_stay: 4.0,
             zone_stay_quests: 0.0,
             construction_random: true,
