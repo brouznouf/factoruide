@@ -10,6 +10,8 @@ use crate::world::Pos;
 /// `RADIUS` yards of it.
 const RADIUS: f64 = 250.0;
 const MIN_MOBS: usize = 8;
+/// Steps looked back for an escort's accept (`in_escort`): an escort takes a few.
+const ESCORT_LOOKBACK: usize = 8;
 /// Between checkpoints, every level has its own step too, letting the character be this share
 /// of a level behind the route before it asks to grind.
 const LEVEL_SLACK: f64 = 0.1;
@@ -160,7 +162,21 @@ fn spot(writer: &StepWriter<'_>, steps: &[Step], floor: usize, at: usize, level:
             steps[k].kind,
             StepKind::Fly | StepKind::Link | StepKind::Hearth | StepKind::Teleport
         ) && !steps.get(k + 1).is_some_and(|s| s.inside)
+            && !in_escort(steps, k)
             && grindable(writer, &steps[k], level)
+    })
+}
+
+/// Whether step `k` is taken by an escort under way: its accept or a step after it, before its
+/// last objective (no grinding there: the escort walks on).
+fn in_escort(steps: &[Step], k: usize) -> bool {
+    (0..=k).rev().take_while(|&a| k - a < ESCORT_LOOKBACK).any(|a| {
+        let accept = &steps[a];
+        accept.kind == StepKind::Accept
+            && accept.escort
+            && steps[k + 1..]
+                .iter()
+                .any(|s| s.kind == StepKind::Objective && s.quest == accept.quest)
     })
 }
 

@@ -62,7 +62,18 @@ impl Planner<'_> {
                 }
                 _ => None,
             };
-            let next = if let Some(stop) = self.nearest_stop(&s, pull) {
+            // An escort under way is walked to its end first.
+            let escort = s.escort.and_then(|e| {
+                let left = |k: &usize| s.objectives[e as usize] & 1 << k == 0;
+                let objectives = 0..self.quest(e).objectives.len();
+                (objectives.clone().filter(left))
+                    .find(|&k| self.availability().objective_open(&s, e, k))
+                    .or_else(|| objectives.clone().find(left))
+                    .map(|k| Stop::quest(e, Kind::Objective(k as u8)))
+            });
+            let next = if let Some(stop) = escort {
+                stop
+            } else if let Some(stop) = self.nearest_stop(&s, pull) {
                 stop
             } else {
                 // Nothing doable at this level: the smallest grind that unlocks something,
@@ -770,14 +781,32 @@ impl Planner<'_> {
             .collect()
     }
 
-    /// Index right after the stop closest to `pos`, not before `after`.
+    /// Index right after the stop closest to `pos`, not before `after`, nor inside an escort.
     pub(crate) fn insert_near(&self, route: &[Stop], pos: &Pos, after: usize) -> usize {
         let s = self.sim().initial_state();
+        let inside = self.inside_escorts(route);
         // Each distance once (the first of the nearest, as `min_by` keeps).
         (after..route.len())
+            .filter(|&i| !inside[i])
             .map(|i| (i, self.sim().pos_from_start(&s, route[i]).dist(pos)))
             .min_by(|a, b| a.1.total_cmp(&b.1))
             .map_or(route.len(), |(i, _)| i + 1)
+    }
+
+    /// The stops of `route` that nothing may follow: an escort's accept and its objectives but
+    /// the last (`Quest::walked_escort`: walked at once, any other stop fails it).
+    fn inside_escorts(&self, route: &[Stop]) -> Vec<bool> {
+        let mut inside = vec![false; route.len()];
+        for (a, stop) in route.iter().enumerate() {
+            if stop.kind != Kind::Accept || !stop.is_quest() || !self.quest(stop.index).walked_escort() {
+                continue;
+            }
+            let objective = |s: &Stop| s.is_quest() && s.index == stop.index && matches!(s.kind, Kind::Objective(_));
+            if let Some(last) = route.iter().rposition(objective).filter(|&l| l > a) {
+                inside[a..last].fill(true);
+            }
+        }
+        inside
     }
 
     /// Insert all the stops of quest `q`, each after the stop closest to its place. Returns the
@@ -930,7 +959,12 @@ impl Planner<'_> {
                 }
                 continue;
             }
-            let at = place(route, &quest.objectives[k].loc.pos, next).max(next);
+            // An escort's objectives right after its accept: walked at once.
+            let at = if quest.walked_escort() {
+                next
+            } else {
+                place(route, &quest.objectives[k].loc.pos, next).max(next)
+            };
             route.insert(at, Stop::quest(q, Kind::Objective(k as u8)));
             first = first.min(at);
             next = at + 1;

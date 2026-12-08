@@ -227,6 +227,9 @@ impl Simulator<'_> {
 
     /// Give up quest `i` of the log.
     pub(crate) fn abandon(&self, s: &mut State, i: u32, record: &mut impl FnMut(&State, Event)) {
+        if s.escort == Some(i) {
+            s.escort = None;
+        }
         self.release(s, i);
         s.started.retain(|&(q, _, _)| q != i);
         s.timers.retain(|&(q, _)| q != i);
@@ -310,6 +313,33 @@ impl Simulator<'_> {
         if let Some(limit) = q.time_limit {
             s.timers.push((i, s.time + limit * TIMED_SHARE));
         }
+        if q.walked_escort() && !self.escort_over(s, i) {
+            s.escort = Some(i);
+        }
+    }
+
+    /// Every objective of quest `i` done.
+    fn escort_over(&self, s: &State, i: u32) -> bool {
+        let n = self.quest(i).objectives.len();
+        let all = if n >= 8 { u8::MAX } else { (1u8 << n) - 1 };
+        s.objectives[i as usize] & all == all
+    }
+
+    /// An escort under way (`State::escort`) is over once its objectives are done; any other
+    /// stop leaves it behind: it fails, given up as a timed quest reached too late. Returns
+    /// whether it did.
+    fn failed_escort(&self, s: &mut State, stop: Stop, record: &mut impl FnMut(&State, Event)) -> bool {
+        let Some(e) = s.escort else { return false };
+        if self.escort_over(s, e) || s.turned[e as usize] {
+            s.escort = None;
+            return false;
+        }
+        if stop.index == e && matches!(stop.kind, Kind::Objective(_)) {
+            return false;
+        }
+        s.escort = None;
+        self.abandon(s, e, record);
+        true
     }
 
     /// Turn in quest `i`, wearing its reward items when they are upgrades. Returns the item
@@ -400,6 +430,7 @@ impl Simulator<'_> {
         if Self::already_done(s, stop) {
             return;
         }
+        self.failed_escort(s, stop, record);
         // Done together: objective stops one after the other only.
         if !matches!(stop.kind, Kind::Objective(_)) {
             s.together = Together::default();
@@ -449,6 +480,13 @@ impl Simulator<'_> {
                     },
                 );
             }
+        }
+        // Its last objective done, the escort is over; under way, nothing else is done here.
+        if s.escort.is_some_and(|e| self.escort_over(s, e)) {
+            s.escort = None;
+        }
+        if s.escort.is_some() {
+            return;
         }
         self.while_here(s, record);
         self.sell(s, record);
@@ -679,6 +717,9 @@ impl Simulator<'_> {
                 let own = q.min_level.max(self.combat().guard_level(&q.start_guard, s.might()));
                 if q.time_limit.is_some() {
                     own.max(self.timed_gate(q, s)).max(self.completion_gate(s, stop.index))
+                } else if q.walked_escort() {
+                    // No grinding once under way: taken at the level of its objectives.
+                    own.max(self.timed_gate(q, s))
                 } else {
                     own
                 }

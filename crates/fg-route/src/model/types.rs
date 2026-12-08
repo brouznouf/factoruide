@@ -629,6 +629,12 @@ pub struct Quest {
 }
 
 impl Quest {
+    /// An escort (or an event) walked to its end once taken: its objectives come right after its
+    /// accept. Not one done in a dungeon, whose run does it.
+    pub fn walked_escort(&self) -> bool {
+        self.escort && !self.objectives.is_empty() && self.objectives.iter().all(|o| o.dungeon_of().is_none())
+    }
+
     /// Whether it is a quest of dungeon `d`: an objective inside, or handed in inside (Deathstalkers
     /// in Shadowfang, ended to Deathstalker Vincent in the keep).
     pub fn in_dungeon(&self, d: usize) -> bool {

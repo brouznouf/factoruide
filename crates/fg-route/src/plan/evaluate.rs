@@ -330,6 +330,7 @@ impl Planner<'_> {
                     && s.reputation == old.reputation
                     && s.forced_left == old.forced_left
                     && Self::same_timers(&s, old)
+                    && s.escort == old.escort
                     && s.together == old.together
                 {
                     let extra = self.sim().weights(&s.spent) - self.sim().weights(&old.spent);

@@ -156,6 +156,7 @@ impl<'s> Simulator<'s> {
             objectives: vec![0; n],
             completion_error: None,
             timers: Vec::new(),
+            escort: None,
             started: Vec::new(),
             together: state::Together::default(),
             next: None,

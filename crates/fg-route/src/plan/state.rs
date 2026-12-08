@@ -363,6 +363,9 @@ pub(crate) struct State {
     pub(crate) completion_error: Option<(u32, u8, i64)>,
     /// Timed quests of the log: (quest, time by which the route must turn it in).
     pub(crate) timers: Vec<(u32, f64)>,
+    /// The escort under way (`Quest::walked_escort`): taken, its objectives not all done. Any
+    /// other stop fails it.
+    pub(crate) escort: Option<u32>,
     /// Objectives started before the route (a character met in game) or by the kills for other
     /// objectives (`Simulator::credit_kills`), with the share already done (0 to 1): (quest,
     /// objective, share). A share, not kills: the places of an objective

@@ -333,6 +333,12 @@ impl Q {
         self
     }
 
+    /// Taking it starts an escort: walked to its end at once.
+    pub fn escort(mut self) -> Self {
+        self.quest.escort = true;
+        self
+    }
+
     /// Offered after a wait at the giver (seconds, on average).
     pub fn start_wait(mut self, seconds: f64) -> Self {
         self.quest.start_wait = seconds;
