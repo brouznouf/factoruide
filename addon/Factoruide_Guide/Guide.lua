@@ -1491,7 +1491,17 @@ local function AutoRoute()
         end
     end
     if found then return found end
-    local assigned = FG.Assignments and FG.Assignments[FG:CharacterKey()]
+    local assignments = FG.Assignments or {}
+    local assigned = assignments[FG:CharacterKey()]
+    if not assigned then
+        -- Written with an older key ("First-Realm"): the first one of this first name.
+        local first, keys = UnitName("player"), {}
+        for k in pairs(assignments) do
+            if k:match("^([^%-]+)%-") == first then keys[#keys + 1] = k end
+        end
+        table.sort(keys)
+        assigned = keys[1] and assignments[keys[1]]
+    end
     if assigned and routes[assigned] then return assigned end
 end
 

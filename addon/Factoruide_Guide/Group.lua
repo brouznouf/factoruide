@@ -42,8 +42,10 @@ local version -- "time:steps" of the guide
 local state -- the guide state (step, marks, skippedQuests)
 local sent = {} -- what was sent last: step, level, xp, time
 
---- "Name-Realm" of a message's sender (the realm is left out for ours on some clients).
+--- The key of a message's sender, as the addon files characters: "Name-Realm" (the realm is left
+--- out for ours on some clients); on WoW Forever, "First-Last-Ruleset" (a party shares our ruleset).
 local function Key(sender)
+    if FG.Edition == "forever" then return FG.ForeverKey((sender:gsub("%-.*", ""))) end
     if sender:find("-", 1, true) then return sender end
     return sender .. "-" .. GetNormalizedRealmName()
 end

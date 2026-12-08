@@ -7,7 +7,8 @@ under Unreleased; `scripts/release.sh` gives them the release's version.
 ## Unreleased
 
 - WoW Forever: a character whose name has two parts (Accidental Tusk) keeps a profile of its
-  own instead of sharing one with another character of the same first name.
+  own instead of sharing one with another character of the same first name. Its guide, progress
+  and profile carry over.
 
 ## 0.22.0 (2026-11-28)
 

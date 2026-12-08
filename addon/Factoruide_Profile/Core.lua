@@ -281,20 +281,91 @@ function FG.PlayerFullName()
     return first
 end
 
--- The realm's normalized name is nil during a loading screen: the first realm kept is the one used,
--- or the same character would get a second key (the realm's name with its spaces).
-function FG:CharacterKey()
-    if FG.keyRealm == nil then FG.keyRealm = GetNormalizedRealmName() end
-    local realm = FG.keyRealm
-    if realm == nil then
-        -- (no realm learned yet: the game's own, even an empty one)
-        realm = GetRealmName()
+-- WoW Forever has one realm per ruleset, and hides its name from addons: the ruleset stands for
+-- it, read from the game's rules. Normal when none of them is on, or the client cannot say.
+local RULESETS = { { "HardcoreRuleset", "Hardcore" }, { "RPRuleset", "RP" }, { "PvPRuleset", "PvP" } }
+local RULESET_NAMES = { Normal = true, Hardcore = true, RP = true, PvP = true }
+function FG.Ruleset()
+    local active = C_GameRules and C_GameRules.IsGameRuleActive
+    local rules = Enum and Enum.GameRule
+    if type(active) ~= "function" or type(rules) ~= "table" then return "Normal" end
+    for _, r in ipairs(RULESETS) do
+        if rules[r[1]] ~= nil then
+            local ok, on = pcall(active, rules[r[1]])
+            if ok and on == true then return r[2] end
+        end
     end
-    -- No realm, or none it can name (Forever since client 1.60.1): the whole name is the key, and
-    -- names are unique per realm anyway.
-    if realm == nil or realm == "" then return FG.PlayerFullName() end
-    return FG.PlayerFullName() .. "-" .. realm
+    return "Normal"
 end
+
+--- WoW Forever's key of a character named `name` ("First Last", or the first name alone) on our
+--- ruleset: "First-Last-PvP".
+function FG.ForeverKey(name) return (name:gsub(" ", "-")) .. "-" .. FG.Ruleset() end
+
+-- Keys the addon wrote on WoW Forever before the ruleset: "First-Realm" while the client named
+-- the realm, "First-" since. The record of the first one of this first name (the latest kind
+-- first) becomes this character's, when it has none yet: its guide, progress and profile follow.
+local function AdoptOldRecord(key, first)
+    local db = FactoruideDB
+    if type(db) ~= "table" or type(db.characters) ~= "table" then return end
+    if db.characters[key] or (db.profiles and db.profiles[key]) then return end
+    local old = {}
+    local seen = {}
+    for _, t in ipairs({ db.characters, db.profiles or {} }) do
+        for k in pairs(t) do
+            local a, rest = k:match("^([^%-]+)%-([^%-]*)$")
+            if a == first and not seen[k] and not RULESET_NAMES[rest] then
+                seen[k] = true
+                old[#old + 1] = k
+            end
+        end
+    end
+    if #old == 0 then return end
+    table.sort(old, function(x, y)
+        if (x == first .. "-") ~= (y == first .. "-") then return x == first .. "-" end
+        return x < y
+    end)
+    local from = old[1]
+    db.characters[key], db.characters[from] = db.characters[from], nil
+    if db.profiles then
+        db.profiles[key], db.profiles[from] = db.profiles[from], nil
+        if db.profiles[key] then db.profiles[key].name = key end
+    end
+    -- What the app already has of its events: the app keeps reading the old name until it sees the
+    -- new one.
+    local sent = 0
+    for _, t in ipairs({ type(FactoruideSent) == "table" and FactoruideSent or {}, db.sent or {}, FG.DataSent or {} }) do
+        sent = math.max(sent, tonumber(t[from]) or 0)
+    end
+    if sent > 0 then
+        db.sent = db.sent or {}
+        db.sent[key] = math.max(tonumber(db.sent[key]) or 0, sent)
+    end
+end
+
+-- Classic Era and TBC: "Name-Realm". The realm's normalized name is nil during a loading screen:
+-- the first realm kept is the one used, or the same character would get a second key (the
+-- realm's name with its spaces).
+local characterKey
+function FG:CharacterKey()
+    if characterKey then return characterKey end
+    if FG.Edition == "forever" then
+        local first = UnitName("player")
+        if not first or first == "" then return "" end
+        characterKey = FG.ForeverKey(FG.PlayerFullName())
+        AdoptOldRecord(characterKey, first)
+        return characterKey
+    end
+    local realm = GetNormalizedRealmName()
+    if realm then
+        characterKey = UnitName("player") .. "-" .. realm
+        return characterKey
+    end
+    return UnitName("player") .. "-" .. (GetRealmName() or "")
+end
+
+--- Forget the key worked out (tests).
+function FG.ResetCharacterKey() characterKey = nil end
 
 -- During a loading screen the game can answer empty lists (done quests, professions...) without
 -- an error: the profile is not read then.

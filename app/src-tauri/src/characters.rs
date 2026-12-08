@@ -37,6 +37,20 @@ pub(crate) async fn list_characters(app: AppHandle) -> CmdResult<Vec<CharacterIn
         .map_err(err)?
 }
 
+/// The full name of the character of key `name`: WoW Forever's keys hold it ("First-Last-PvP"),
+/// older ones only the first name, completed from the client's folders when no other character
+/// has it.
+fn full_name(name: &str, full_names: &HashMap<String, Vec<String>>) -> Option<String> {
+    let parts: Vec<&str> = name.split('-').collect();
+    if let [first, last, "Normal" | "PvP" | "RP" | "Hardcore"] = parts[..] {
+        return Some(format!("{first} {last}"));
+    }
+    match full_names.get(parts[0]).map(Vec::as_slice) {
+        Some([one]) => Some(one.clone()),
+        _ => None,
+    }
+}
+
 /// Full names of the characters by first name, from the per-character folders of the accounts
 /// of these SavedVariables files (`<account>/<realm>/<First>-<Last>/`).
 pub(crate) fn full_names(files: &[PathBuf]) -> HashMap<String, Vec<String>> {
@@ -158,12 +172,7 @@ pub(crate) fn characters(state: &AppState) -> CmdResult<Vec<CharacterInfo>> {
         .filter(|(_, profile)| !settings.is_forgotten(settings.edition, profile))
         .map(|(shared, mut profile)| {
             profile.rested = fg_app::rested_now(&profile, now);
-            // Only when the first name is not shared (two characters with the same one).
-            let first = profile.name.split('-').next().unwrap_or_default();
-            let full_name = match full_names.get(first).map(Vec::as_slice) {
-                Some([one]) => Some(one.clone()),
-                _ => None,
-            };
+            let full_name = full_name(&profile.name, &full_names);
             CharacterInfo {
                 full_name,
                 race: fg_app::race_key(races, &profile),
@@ -174,4 +183,27 @@ pub(crate) fn characters(state: &AppState) -> CmdResult<Vec<CharacterInfo>> {
             }
         })
         .collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_forever_key_gives_the_full_name_and_an_older_key_the_folders_one() {
+        let folders = HashMap::from([
+            ("Ri".to_owned(), vec!["Ri Kiki".to_owned()]),
+            (
+                "Accidental".to_owned(),
+                vec!["Accidental Tusk".to_owned(), "Accidental Blink".to_owned()],
+            ),
+        ]);
+        assert_eq!(
+            full_name("Accidental-Blink-PvP", &folders).as_deref(),
+            Some("Accidental Blink")
+        );
+        assert_eq!(full_name("Ri-", &folders).as_deref(), Some("Ri Kiki"));
+        assert_eq!(full_name("Accidental-", &folders), None);
+        assert_eq!(full_name("Brouz-Realm", &folders), None);
+    }
 }
