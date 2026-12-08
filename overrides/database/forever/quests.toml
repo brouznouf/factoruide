@@ -965,6 +965,20 @@ item = 255155
 npcs = [36, 114, 115, 480]
 chance = 0.0011
 
+[[drop]]
+# Call of Fire 94466, the dwarves' chain in Loch Modan: Fire Tar and the Reagent Pouch drop from
+# the Tunnel Rat Geomancers and the Stonesplinter Seers there, at a rate no source gives. Without
+# one, the guides sent dwarves to the Horde chain's droppers in the Barrens and Durotar, which
+# have one (players' report, issue #199). The Horde chain's rate.
+item = 5026
+npcs = [1174]
+chance = 0.25
+
+[[drop]]
+item = 6652
+npcs = [1166]
+chance = 0.25
+
 # Call of Earth: the sources give both Horde chains to the whole Horde. Shamans are orcs, trolls,
 # tauren, dwarves and Skyborne (client_charbaseinfo): Canaga Earthcaller's chain (Durotar) is the
 # orcs' and trolls', Seer Ravenfeather's (Mulgore) the tauren's (issue #33).
