@@ -8,9 +8,18 @@ An addon change also goes, in the same words, under Unreleased in that addon's o
 
 ## Unreleased
 
+### Guides
+
+- Escorts are done in one go: the guide no longer leaves one for other quests and comes back to it later.
+
+### Addon
+
+- WoW Forever: two characters sharing a first name each get their own profile and guide; your guide and progress carry over.
+
 ### WoW data
 
 - WoW Forever: the quest data of the game's latest patch, with more quests available (Saving the Best for Last, Somber News, Hail the Dragonslayer...), class quests open to the right races, and more names in Spanish.
+- WoW Forever: the Timbermaw Hold quests wait for Neutral, the dwarves' Call of Fire stays in Loch Modan, and Betrayed (no longer offered) is left out.
 
 ## 0.22.0 (2026-11-28)
 
