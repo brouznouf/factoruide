@@ -979,6 +979,13 @@ item = 6652
 npcs = [1166]
 chance = 0.25
 
+[[quest]]
+# Betrayed 3504 (Sealed Letter to Ag'tor): Belgrom Rockmaul no longer offers it; the chain
+# starts with Ag'tor Bloodfist's Betrayed 3505, which does not need it (players' reports).
+id = 3504
+status = "removed"
+reason = "Not offered on WoW Forever, the chain starts at 3505"
+
 # Call of Earth: the sources give both Horde chains to the whole Horde. Shamans are orcs, trolls,
 # tauren, dwarves and Skyborne (client_charbaseinfo): Canaga Earthcaller's chain (Durotar) is the
 # orcs' and trolls', Seer Ravenfeather's (Mulgore) the tauren's (issue #33).
