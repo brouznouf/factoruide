@@ -13,7 +13,7 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@tauri-apps/api": "^2.12.5",
+    "@tauri-apps/api": "^2.13.0",
     "@tauri-apps/plugin-dialog": "^2.8.2",
     "@tauri-apps/plugin-process": "^2.4.0",
     "@tauri-apps/plugin-updater": "^2.13.2",
@@ -22,14 +22,14 @@
     "react-dom": "^19.2.8"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "^2.12.6",
-    "@types/leaflet": "^1.9.22",
-    "@types/node": "^26.6.6",
-    "@types/react": "^19.2.18",
+    "@tauri-apps/cli": "^2.13.0",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.7",
     "@vitejs/plugin-react": "^6.3.0",
-    "oxlint": "^1.94.0",
+    "oxlint": "^1.97.0",
     "typescript": "~7.0.2",
-    "vite": "^8.3.8"
+    "vite": "^8.4.2"
   }
 }

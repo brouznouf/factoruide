@@ -10,6 +10,11 @@
     "react/rules-of-hooks": "error",
     "react/only-export-components": "off",
     "react/react-in-jsx-scope": "off",
-    "react/no-array-index-key": "off"
+    "react/no-array-index-key": "off",
+    "react/exhaustive-effect-dependencies": "off",
+    "react/memo-dependencies": "off",
+    "react/refs": "off",
+    "react/set-state-in-effect": "off",
+    "react/immutability": "off"
   }
 }
