@@ -189,6 +189,9 @@ impl Worth<'_> {
         if missing <= 0.0 {
             return (0.0, 0.0);
         }
+        if !self.params.may_grind_reputation(self.quest(i)) {
+            return (f64::INFINITY, 0.0);
+        }
         let camps = self.model.reputation_camps.get(&faction).map_or(&[][..], Vec::as_slice);
         let Some(camp) =
             (camps.iter().filter(|c| c.gain.cap >= min)).max_by(|a, b| a.gain.value.total_cmp(&b.gain.value))

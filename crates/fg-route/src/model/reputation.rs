@@ -93,7 +93,8 @@ pub(crate) fn load(conn: &Connection, faction: Faction, rate: f64) -> Result<Has
 }
 
 /// The creatures whose kills give reputation with `faction`, standing on a continent the
-/// character can reach.
+/// character can reach. Only common ones: elites, rares and bosses are no place to grind a
+/// standing (an event's elite was once killed 800 times for the Argent Dawn).
 pub(crate) fn camps(
     conn: &Connection,
     world: &World,
@@ -104,7 +105,7 @@ pub(crate) fn camps(
     let mut out = Vec::new();
     let mut places = conn.prepare("SELECT zone_id, x, y FROM m_spawn WHERE entity_type = 'npc' AND entity_id = ?1")?;
     let mut info =
-        conn.prepare("SELECT coalesce(name, ''), coalesce(max_level, min_level, 1) FROM m_npc WHERE id = ?1")?;
+        conn.prepare("SELECT coalesce(name, ''), coalesce(max_level, min_level, 1) FROM m_npc WHERE id = ?1 AND coalesce(rank, 0) = 0")?;
     let mut npcs: Vec<_> = kills.iter().collect();
     npcs.sort_unstable_by_key(|(id, _)| **id);
     for (&npc, effects) in npcs {

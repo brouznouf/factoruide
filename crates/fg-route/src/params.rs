@@ -766,6 +766,13 @@ impl Params {
         }
     }
 
+    /// Whether the character may kill creatures for the standing quest `q` asks for: grinding
+    /// off forbids it (killing for a reputation is grinding), unless the player asked for the
+    /// quest (class quests, must-haves, forced zones).
+    pub(crate) fn may_grind_reputation(&self, q: &crate::model::Quest) -> bool {
+        self.allow_grind || q.mandatory || q.required || q.zone_forced
+    }
+
     /// Share of the crowd at quests of `level` (`crowd_by_level`), times `crowded`.
     pub fn crowd_at(&self, level: i64) -> f64 {
         let k = usize::try_from((level.max(1) - 1) / 10).unwrap_or(0);

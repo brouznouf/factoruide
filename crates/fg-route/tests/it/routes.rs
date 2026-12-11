@@ -4797,6 +4797,11 @@ fn a_dungeon_is_run_from_the_minimum_level_of_its_must_have_quest() {
 
 /// Creatures whose kills give reputation 92 (+20 up to Friendly) and a quest asking for some.
 fn reputation_fixture(min: i64) -> Connection {
+    reputation_fixture_ranked(min, 0)
+}
+
+/// `reputation_fixture` with creatures of `rank` (1: elites).
+fn reputation_fixture_ranked(min: i64, rank: i64) -> Connection {
     Fixture::new(Edition::Classic)
         .file("classic_northshire")
         .toml(&format!(
@@ -4805,6 +4810,7 @@ fn reputation_fixture(min: i64) -> Connection {
 id = 90110
 name = "Rival Centaur"
 level = 4
+rank = {rank}
 at = [{{ zone = 12, x = 47.0, y = 36.0 }}, {{ zone = 12, x = 47.3, y = 36.2 }}, {{ zone = 12, x = 47.6, y = 36.4 }}]
 reputation = [{{ faction = 92, value = 20 }}]
 
@@ -4844,6 +4850,30 @@ fn a_quest_asking_for_reputation_is_taken_after_kills_that_give_it() {
 #[test]
 fn a_quest_asking_for_more_reputation_than_kills_give_is_left_out() {
     let conn = reputation_fixture(9500);
+    let p = prepare_in(&conn, "human", "warrior", 6, &[], None);
+    assert!(quest(&p, 90111).is_none());
+}
+
+/// Grinding turned off: no kills for a standing either. A quest asking for one the character
+/// lacks is not taken (Argent Dawn's Armaments of Battle grinded to Exalted in a 55-60 guide).
+#[test]
+fn grinding_off_grinds_no_reputation() {
+    let conn = reputation_fixture(2500);
+    let p = prepare_in(&conn, "human", "warrior", 6, &["allow_grind=false"], None);
+    let Some(q) = quest(&p, 90111) else {
+        return;
+    };
+    let mut trace = Vec::new();
+    let done = planner(&p).simulate(&[Stop::quest(q, Kind::Accept)], Some(&mut trace));
+    assert!(done.is_none(), "taken without the standing");
+    assert!(!trace.iter().any(|t| matches!(t.event, Event::GrindReputation { .. })));
+}
+
+/// Elites (and rares, bosses) are no place to grind a standing: Shadow of Doom, an elite of an
+/// event, was killed 800 times for the Argent Dawn.
+#[test]
+fn elites_give_no_reputation_to_grind() {
+    let conn = reputation_fixture_ranked(2500, 1);
     let p = prepare_in(&conn, "human", "warrior", 6, &[], None);
     assert!(quest(&p, 90111).is_none());
 }

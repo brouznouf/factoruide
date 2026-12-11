@@ -789,6 +789,10 @@ impl Simulator<'_> {
         if have >= min {
             return;
         }
+        if !self.params.may_grind_reputation(self.quest(stop.index)) {
+            s.time = f64::INFINITY;
+            return;
+        }
         let camps = self.model.reputation_camps.get(&faction).map_or(&[][..], Vec::as_slice);
         let best = (camps.iter().enumerate())
             .filter(|(_, c)| c.gain.cap >= min)
