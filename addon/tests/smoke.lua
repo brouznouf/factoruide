@@ -3351,6 +3351,25 @@ assert(trackerMoves.moves == 1, "a protected window does not move during combat"
 InCombatLockdown = function() return false end
 drag(trackerLine)
 assert(trackerMoves.moves == 2, "it moves again after the fight")
+
+-- Ctrl gives the windows the wheel: the protected quest panel only out of combat, else it is blocked.
+do
+    local wheelAsked = {}
+    tracker.EnableMouseWheel = function(_, on) table.insert(wheelAsked, on) end
+    local ctrlDown = IsControlKeyDown
+    fire("MODIFIER_STATE_CHANGED", "LCTRL", 1)
+    assert(#wheelAsked == 1 and wheelAsked[1] == true, "Ctrl held: the quest panel takes the wheel")
+    InCombatLockdown = function() return true end
+    fire("MODIFIER_STATE_CHANGED", "LCTRL", 0)
+    fire("MODIFIER_STATE_CHANGED", "RCTRL", 1)
+    assert(#wheelAsked == 1, "the wheel of a protected window does not change during combat")
+    InCombatLockdown = function() return false end
+    IsControlKeyDown = function() return false end
+    fire("PLAYER_REGEN_ENABLED")
+    assert(#wheelAsked == 2 and wheelAsked[2] == false, "Ctrl released meanwhile: the wheel given back after the fight")
+    IsControlKeyDown = ctrlDown
+    tracker.EnableMouseWheel = nil
+end
 tracker.IsProtected = nil
 FG.Guide:Layout().trackerPoint = nil
 tracker.placed = nil

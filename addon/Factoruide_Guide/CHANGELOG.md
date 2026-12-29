@@ -9,6 +9,7 @@ under Unreleased; `scripts/release.sh` gives them the release's version.
 - WoW Forever: party messages carry a character's whole name, so a character whose first name
   another in the party also has no longer loses its own progress.
 - WoW Forever: the guide you followed stays chosen after the update.
+- No more blocked-action errors when Ctrl is pressed during a fight.
 
 ## 0.22.0 (2026-11-28)
 

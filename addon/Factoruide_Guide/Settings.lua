@@ -240,12 +240,18 @@ function FG:DragHandle(f)
     return f
 end
 
-FG:On("MODIFIER_STATE_CHANGED", function(key, down)
-    if key ~= "LCTRL" and key ~= "RCTRL" then return end
+-- The windows take the wheel while Ctrl is held. Not during combat for a window the game protects
+-- (a secure quest item button hangs on it): it catches up at the end of the fight.
+local function UpdateWheel(held)
     for _, frame in ipairs(zoomable) do
-        frame:EnableMouseWheel(down == 1)
+        if FG.CanLayout(frame) then frame:EnableMouseWheel(held) end
     end
+end
+
+FG:On("MODIFIER_STATE_CHANGED", function(key, down)
+    if key == "LCTRL" or key == "RCTRL" then UpdateWheel(down == 1) end
 end)
+FG:On("PLAYER_REGEN_ENABLED", function() UpdateWheel(IsControlKeyDown()) end)
 
 --- The settings kept in game before the options (FactoruideDB.ui: the window size, the
 --- guide's mode, the tabs...) move to FactoruideDB.settings once.
